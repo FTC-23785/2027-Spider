@@ -15,6 +15,11 @@ public final class FlywheelConstants {
     public static final DcMotor.ZeroPowerBehavior ZERO_POWER_BEHAVIOR =
             DcMotor.ZeroPowerBehavior.FLOAT;
 
+    public static final double kP = 0;
+    public static final double kI = 0;
+    public static final double kD = 0;
+    public static final double kF = 0;
+
     public static final double SHOOT_VELOCITY_TPS = 1160.0;
     public static final double VELOCITY_TOLERANCE_TPS = 20.0;
 

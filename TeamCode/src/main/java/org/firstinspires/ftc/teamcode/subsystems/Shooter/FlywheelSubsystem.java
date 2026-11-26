@@ -1,10 +1,14 @@
 
 package org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
+import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
+
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 
 
 public class FlywheelSubsystem {
@@ -16,6 +20,12 @@ public class FlywheelSubsystem {
     private final HardwareMap hardwareMap;
 
     private static FlywheelSubsystem instance;
+
+    public double batteryVoltage;
+
+
+    public VoltageSensor sensor;
+
 
 
     private double targetVelocityTPS = 0.0;
@@ -42,6 +52,15 @@ public class FlywheelSubsystem {
 
         flywheelMotor.setMode(
                 FlywheelConstants.RUN_MODE);
+    }
+    public void loop(){
+        flywheelMotor.setVelocityPIDFCoefficients(
+                FlywheelConstants.kP,
+                FlywheelConstants.kI,
+                FlywheelConstants.kD,
+                FlywheelConstants.kF
+        );
+
     }
 
 
@@ -117,7 +136,14 @@ public class FlywheelSubsystem {
                 <= FlywheelConstants.VELOCITY_TOLERANCE_TPS;
     }
 
-    public void idle(){
+    public void idle() {
         setVelocity(FlywheelConstants.SHOOT_VELOCITY_TPS);
+        VoltageSensor sensor = hardwareMap.voltageSensor.iterator().next();
+        batteryVoltage = hardwareMap.voltageSensor.iterator().next().getVoltage();
+
+        telemetry.addData("battery voltage", batteryVoltage);
+        telemetry.addData("motor power", flywheelMotor.getPower());
+        telemetry.addData("est. motor voltage", flywheelMotor.getPower() * batteryVoltage);
+        telemetry.update();
     }
 }

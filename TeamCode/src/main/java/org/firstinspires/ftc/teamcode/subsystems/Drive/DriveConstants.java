@@ -5,10 +5,10 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 public final class DriveConstants {
 
-    public static final String FRONT_LEFT_NAME = "frontLeft";
-    public static final String FRONT_RIGHT_NAME = "frontRight";
-    public static final String BACK_LEFT_NAME = "backLeft";
-    public static final String BACK_RIGHT_NAME = "backRight";
+    public static final String FRONT_LEFT_NAME = "fl";
+    public static final String FRONT_RIGHT_NAME = "fr";
+    public static final String BACK_LEFT_NAME = "bl";
+    public static final String BACK_RIGHT_NAME = "br";
 
     // Goal: a positive power makes every wheel spin so the robot moves FORWARD.
     // Your test showed the right-side wheels were running opposite to the left,

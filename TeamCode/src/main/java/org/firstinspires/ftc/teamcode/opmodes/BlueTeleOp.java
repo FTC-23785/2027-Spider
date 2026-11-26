@@ -4,15 +4,16 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.subsystems.Drive.DriveSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.Indexer.IndexConstants;
 import org.firstinspires.ftc.teamcode.subsystems.Indexer.IndexSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Intake.IntakeSubsystem;
-import org.firstinspires.ftc.teamcode.subsystems.IntakeArm.IntakeArmConstants;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeArm.IntakeArmSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter.FlywheelSubsystem;
+import org.firstinspires.ftc.teamcode.Alliance;
 
 @TeleOp(name = "Main")
-public class MainTeleOp extends OpMode {
+public class BlueTeleOp extends OpMode {
+
+
 
     DriveSubsystem drive;
     IndexSubsystem index;
@@ -34,6 +35,7 @@ public class MainTeleOp extends OpMode {
         index.init();
         flywheel.init();
         intakeArm.init();
+        private Alliance alliance = Alliance.BLUE;
     }
 
     @Override
