@@ -1,9 +1,11 @@
 package org.firstinspires.ftc.teamcode.subsystems.Drive;
 
+import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.IMU;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
@@ -17,16 +19,20 @@ public class DriveSubsystem {
     public DcMotor backLeft;
     public DcMotor backRight;
 
-    private final IMU imu;
+    private IMU imu;
 
-    private DriveSubsystem(HardwareMap hardwareMap, Gamepad gamepad1, IMU imu) {
+    private final ElapsedTime turnTimer = new ElapsedTime();
+    private boolean turning = false;
+    private double targetHeading = 0;
+    private boolean previousB = false;
+
+    private DriveSubsystem(HardwareMap hardwareMap, Gamepad gamepad1) {
         this.hardwareMap = hardwareMap;
         this.gamepad1 = gamepad1;
-        this.imu = imu;
     }
 
-    public static DriveSubsystem getInstance(HardwareMap hardwareMap, Gamepad gamepad1, IMU imu) {
-        instance = new DriveSubsystem(hardwareMap, gamepad1, imu);
+    public static DriveSubsystem getInstance(HardwareMap hardwareMap, Gamepad gamepad1) {
+        instance = new DriveSubsystem(hardwareMap, gamepad1);
         return instance;
     }
 
@@ -50,21 +56,82 @@ public class DriveSubsystem {
         frontRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         backLeft.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         backRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
+
+        imu = hardwareMap.get(IMU.class, DriveConstants.IMU_NAME);
+        imu.initialize(new IMU.Parameters(new RevHubOrientationOnRobot(
+                DriveConstants.HUB_LOGO_DIRECTION,
+                DriveConstants.HUB_USB_DIRECTION)));
     }
 
     public void drive() {
+        boolean b = gamepad1.b;
+        if (b && !previousB) {
+            if (turning) {
+                cancelTurn();
+            } else {
+                startTurnAround();
+            }
+        }
+        previousB = b;
+
         double forward = deadband(gamepad1.left_stick_y);
         double strafe = -deadband(gamepad1.left_stick_x);
+
+        if (turning) {
+            if (Math.abs(gamepad1.right_stick_x) >= DriveConstants.DEADBAND) {
+                cancelTurn();
+            } else {
+                drive(forward, strafe, updateTurn());
+                return;
+            }
+        }
+
         double turn = -deadband(gamepad1.right_stick_x);
 
         drive(forward, strafe, turn);
     }
 
     public void driveWithTurn(double turn) {
+        cancelTurn();
+        previousB = gamepad1.b;
+
         double forward = deadband(gamepad1.left_stick_y);
         double strafe = -deadband(gamepad1.left_stick_x);
 
         drive(forward, strafe, turn);
+    }
+
+    public void startTurnAround() {
+        targetHeading = AngleUnit.normalizeDegrees(getYaw() + 180);
+        turnTimer.reset();
+        turning = true;
+    }
+
+    public void cancelTurn() {
+        turning = false;
+    }
+
+    public boolean isTurning() {
+        return turning;
+    }
+
+    public double getHeadingError() {
+        return AngleUnit.normalizeDegrees(targetHeading - getYaw());
+    }
+
+    private double updateTurn() {
+        double error = getHeadingError();
+
+        if (Math.abs(error) <= DriveConstants.TURN_TOLERANCE_DEGREES
+                || turnTimer.seconds() >= DriveConstants.TURN_TIMEOUT_SECONDS) {
+            turning = false;
+            return 0;
+        }
+
+        double magnitude = Math.abs(error * DriveConstants.TURN_KP);
+        magnitude = Math.max(DriveConstants.TURN_MIN_POWER, Math.min(DriveConstants.TURN_MAX_POWER, magnitude));
+
+        return Math.signum(error) * magnitude * DriveConstants.TURN_DIRECTION;
     }
 
     public double getYaw() {
@@ -89,6 +156,7 @@ public class DriveSubsystem {
     }
 
     public void stop() {
+        cancelTurn();
         drive(0, 0, 0);
     }
 
