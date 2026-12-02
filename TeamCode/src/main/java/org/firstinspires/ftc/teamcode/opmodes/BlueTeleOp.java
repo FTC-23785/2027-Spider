@@ -26,7 +26,7 @@ public class BlueTeleOp extends OpMode {
         Robot.setAlliance(Alliance.BLUE);
 
         index = IndexSubsystem.getInstance(hardwareMap, gamepad1);
-        drive = DriveSubsystem.getInstance(hardwareMap, gamepad1);
+        drive = DriveSubsystem.getInstance(hardwareMap, gamepad1, imu);
         intake = IntakeSubsystem.getInstance(hardwareMap, gamepad1);
         flywheel = FlywheelSubsystem.getInstance(hardwareMap, gamepad1);
         intakeArm = IntakeArmSubsystem.getInstance(hardwareMap, gamepad1);

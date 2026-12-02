@@ -152,6 +152,8 @@ public class VisionSubsystem {
         }
     }
 
+
+
     private static int clusterBaseOf(int id) {
         if (id < VisionConstants.FIRST_HIVE_TAG || id > VisionConstants.LAST_HIVE_TAG) {
             return -1;

@@ -3,6 +3,9 @@ package org.firstinspires.ftc.teamcode.subsystems.Drive;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.IMU;
+
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 
 public class DriveSubsystem {
     private final HardwareMap hardwareMap;
@@ -14,13 +17,16 @@ public class DriveSubsystem {
     public DcMotor backLeft;
     public DcMotor backRight;
 
-    private DriveSubsystem(HardwareMap hardwareMap, Gamepad gamepad1) {
+    private final IMU imu;
+
+    private DriveSubsystem(HardwareMap hardwareMap, Gamepad gamepad1, IMU imu) {
         this.hardwareMap = hardwareMap;
         this.gamepad1 = gamepad1;
+        this.imu = imu;
     }
 
-    public static DriveSubsystem getInstance(HardwareMap hardwareMap, Gamepad gamepad1) {
-        instance = new DriveSubsystem(hardwareMap, gamepad1);
+    public static DriveSubsystem getInstance(HardwareMap hardwareMap, Gamepad gamepad1, IMU imu) {
+        instance = new DriveSubsystem(hardwareMap, gamepad1, imu);
         return instance;
     }
 
@@ -59,6 +65,11 @@ public class DriveSubsystem {
         double strafe = -deadband(gamepad1.left_stick_x);
 
         drive(forward, strafe, turn);
+    }
+
+    public double getYaw() {
+        return imu.getRobotYawPitchRollAngles()
+                .getYaw(AngleUnit.DEGREES);
     }
 
     public void drive(double forward, double strafe, double turn) {
