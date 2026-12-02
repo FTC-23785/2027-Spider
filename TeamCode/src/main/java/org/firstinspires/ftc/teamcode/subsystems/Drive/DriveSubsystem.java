@@ -26,6 +26,10 @@ public class DriveSubsystem {
     private double targetHeading = 0;
     private boolean previousB = false;
 
+    private boolean fieldCentric = DriveConstants.FIELD_CENTRIC_DEFAULT;
+    private boolean previousBack = false;
+    private boolean previousStart = false;
+
     private DriveSubsystem(HardwareMap hardwareMap, Gamepad gamepad1) {
         this.hardwareMap = hardwareMap;
         this.gamepad1 = gamepad1;
@@ -61,9 +65,12 @@ public class DriveSubsystem {
         imu.initialize(new IMU.Parameters(new RevHubOrientationOnRobot(
                 DriveConstants.HUB_LOGO_DIRECTION,
                 DriveConstants.HUB_USB_DIRECTION)));
+        imu.resetYaw();
     }
 
     public void drive() {
+        handleFieldCentricButtons();
+
         boolean b = gamepad1.b;
         if (b && !previousB) {
             if (turning) {
@@ -74,31 +81,70 @@ public class DriveSubsystem {
         }
         previousB = b;
 
-        double forward = deadband(gamepad1.left_stick_y);
-        double strafe = -deadband(gamepad1.left_stick_x);
-
         if (turning) {
             if (Math.abs(gamepad1.right_stick_x) >= DriveConstants.DEADBAND) {
                 cancelTurn();
             } else {
-                drive(forward, strafe, updateTurn());
+                driveFromSticks(updateTurn());
                 return;
             }
         }
 
-        double turn = -deadband(gamepad1.right_stick_x);
+        driveFromSticks(-deadband(gamepad1.right_stick_x));
+    }
+
+    public void driveWithTurn(double turn) {
+        handleFieldCentricButtons();
+        cancelTurn();
+        previousB = gamepad1.b;
+
+        driveFromSticks(turn);
+    }
+
+    private void driveFromSticks(double turn) {
+        double forward = deadband(gamepad1.left_stick_y);
+        double strafe = -deadband(gamepad1.left_stick_x);
+
+        if (fieldCentric) {
+            double heading = Math.toRadians(getYaw()) * DriveConstants.FIELD_CENTRIC_DIRECTION;
+            double cos = Math.cos(heading);
+            double sin = Math.sin(heading);
+
+            double rotatedForward = forward * cos - strafe * sin;
+            double rotatedStrafe = forward * sin + strafe * cos;
+
+            forward = rotatedForward;
+            strafe = rotatedStrafe;
+        }
 
         drive(forward, strafe, turn);
     }
 
-    public void driveWithTurn(double turn) {
+    private void handleFieldCentricButtons() {
+        boolean back = gamepad1.back;
+        if (back && !previousBack) {
+            resetHeading();
+        }
+        previousBack = back;
+
+        boolean start = gamepad1.start;
+        if (start && !previousStart) {
+            fieldCentric = !fieldCentric;
+        }
+        previousStart = start;
+    }
+
+    public void resetHeading() {
         cancelTurn();
-        previousB = gamepad1.b;
+        imu.resetYaw();
+    }
 
-        double forward = deadband(gamepad1.left_stick_y);
-        double strafe = -deadband(gamepad1.left_stick_x);
+    public void setFieldCentric(boolean enabled) {
+        fieldCentric = enabled;
+    }
 
-        drive(forward, strafe, turn);
+    public boolean isFieldCentric() {
+        return fieldCentric;
     }
 
     public void startTurnAround() {

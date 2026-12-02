@@ -10,13 +10,15 @@ public final class DriveConstants {
     public static final String FRONT_RIGHT_NAME = "fr";
     public static final String BACK_LEFT_NAME = "bl";
     public static final String BACK_RIGHT_NAME = "br";
- //TODO make sure name in DriverHub is equal here--> 12C Bus 0 on Controlhub--> look for interal IMU
+
     public static final String IMU_NAME = "imu";
-//TODO make sure the logo is actually facing this way (l16 and l17)
     public static final RevHubOrientationOnRobot.LogoFacingDirection HUB_LOGO_DIRECTION = RevHubOrientationOnRobot.LogoFacingDirection.LEFT;
     public static final RevHubOrientationOnRobot.UsbFacingDirection HUB_USB_DIRECTION = RevHubOrientationOnRobot.UsbFacingDirection.FORWARD;
 
-//TODO tune this bs
+    public static final boolean FIELD_CENTRIC_DEFAULT = true;
+    public static final double FIELD_CENTRIC_DIRECTION = 1.0;
+
+    //TODO tune this bs
     public static final double TURN_KP = 0.012;
     public static final double TURN_MIN_POWER = 0.15;
     public static final double TURN_MAX_POWER = 0.7;
