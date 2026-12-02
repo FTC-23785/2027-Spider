@@ -8,7 +8,8 @@ import org.firstinspires.ftc.teamcode.subsystems.Indexer.IndexSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Intake.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.IntakeArm.IntakeArmSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter.FlywheelSubsystem;
-import org.firstinspires.ftc.teamcode.Alliance;
+import org.firstinspires.ftc.teamcode.util.Alliance;
+import org.firstinspires.ftc.teamcode.util.Robot;
 
 @TeleOp(name = "Main")
 public class BlueTeleOp extends OpMode {
@@ -19,11 +20,15 @@ public class BlueTeleOp extends OpMode {
     IndexSubsystem index;
     IntakeSubsystem intake;
     FlywheelSubsystem flywheel;
-
     IntakeArmSubsystem intakeArm;
+
+
+
+
 
     @Override
     public void init() {
+        Robot.setAlliance(Alliance.BLUE);
         index = IndexSubsystem.getInstance(hardwareMap, gamepad1);
         drive = DriveSubsystem.getInstance(hardwareMap, gamepad1);
         intake = IntakeSubsystem.getInstance(hardwareMap, gamepad1);
@@ -35,7 +40,7 @@ public class BlueTeleOp extends OpMode {
         index.init();
         flywheel.init();
         intakeArm.init();
-        private Alliance alliance = Alliance.BLUE;
+
     }
 
     @Override

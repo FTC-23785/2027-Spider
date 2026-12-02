@@ -3,6 +3,8 @@ package org.firstinspires.ftc.teamcode.opmodes;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
+import org.firstinspires.ftc.teamcode.util.Alliance;
+import org.firstinspires.ftc.teamcode.util.Robot;
 import org.firstinspires.ftc.teamcode.subsystems.Drive.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Indexer.IndexSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Intake.IntakeSubsystem;
@@ -21,6 +23,7 @@ public class RedTeleOp extends OpMode {
 
     @Override
     public void init() {
+        Robot.setAlliance(Alliance.RED);
         index = IndexSubsystem.getInstance(hardwareMap, gamepad1);
         drive = DriveSubsystem.getInstance(hardwareMap, gamepad1);
         intake = IntakeSubsystem.getInstance(hardwareMap, gamepad1);
