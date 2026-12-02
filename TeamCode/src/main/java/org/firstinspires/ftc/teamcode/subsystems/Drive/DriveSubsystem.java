@@ -19,8 +19,6 @@ public class DriveSubsystem {
         this.gamepad1 = gamepad1;
     }
 
-    // Always build a fresh instance so a stale hardwareMap/gamepad from a
-    // previous OpMode run (or an old config) is never reused.
     public static DriveSubsystem getInstance(HardwareMap hardwareMap, Gamepad gamepad1) {
         instance = new DriveSubsystem(hardwareMap, gamepad1);
         return instance;
@@ -32,7 +30,6 @@ public class DriveSubsystem {
         backLeft = hardwareMap.get(DcMotor.class, DriveConstants.BACK_LEFT_NAME);
         backRight = hardwareMap.get(DcMotor.class, DriveConstants.BACK_RIGHT_NAME);
 
-        // Directions live in DriveConstants so each wheel can be fixed in one place.
         frontLeft.setDirection(DriveConstants.FRONT_LEFT_DIRECTION);
         backLeft.setDirection(DriveConstants.BACK_LEFT_DIRECTION);
         frontRight.setDirection(DriveConstants.FRONT_RIGHT_DIRECTION);
@@ -49,7 +46,6 @@ public class DriveSubsystem {
         backRight.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
     }
 
-    /** Call every loop from MainTeleOp. Reads gamepad1 sticks. */
     public void drive() {
         double forward = deadband(gamepad1.left_stick_y);
         double strafe = -deadband(gamepad1.left_stick_x);
@@ -58,14 +54,19 @@ public class DriveSubsystem {
         drive(forward, strafe, turn);
     }
 
-    /** Robot-centric mecanum drive. Inputs range from -1 to 1. */
+    public void driveWithTurn(double turn) {
+        double forward = deadband(gamepad1.left_stick_y);
+        double strafe = -deadband(gamepad1.left_stick_x);
+
+        drive(forward, strafe, turn);
+    }
+
     public void drive(double forward, double strafe, double turn) {
         double fl = forward + strafe + turn;
         double bl = forward - strafe + turn;
         double fr = forward - strafe - turn;
         double br = forward + strafe - turn;
 
-        // Scale down only if needed so the wheel ratios stay correct.
         double max = Math.max(1.0,
                 Math.max(Math.max(Math.abs(fl), Math.abs(bl)),
                         Math.max(Math.abs(fr), Math.abs(br))));
