@@ -4,10 +4,10 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
+import org.firstinspires.ftc.teamcode.subsystems.Battery;
 import org.firstinspires.ftc.teamcode.subsystems.Intake.IntakeConstants.intakeState;
 
 public class IntakeSubsystem {
-    // fraction of full power used while the right trigger is held (tune this)
     private static final double SLOW_MULTIPLIER = 0.75;
 
     private DcMotor intakeMotor;
@@ -16,6 +16,7 @@ public class IntakeSubsystem {
     private static IntakeSubsystem instance;
     private intakeState state = intakeState.STOP;
     private boolean slowed = false;
+    private double appliedVoltage = Battery.NOMINAL_VOLTAGE;
 
     private boolean previousLeftBumper = false;
     private boolean previousRightBumper = false;
@@ -29,7 +30,6 @@ public class IntakeSubsystem {
         if (instance == null) {
             instance = new IntakeSubsystem(hardwareMap, gamepad1);
         } else {
-            // refresh references in case a new OpMode started
             instance.hardwareMap = hardwareMap;
             instance.gamepad1 = gamepad1;
         }
@@ -43,7 +43,20 @@ public class IntakeSubsystem {
 
     private void applyPower() {
         double power = state.getPower();
-        intakeMotor.setPower(slowed ? power * SLOW_MULTIPLIER : power);
+        double output = slowed ? power * SLOW_MULTIPLIER : power;
+
+        Battery battery = Battery.get();
+        if (battery != null) {
+            appliedVoltage = battery.getVoltage();
+            output = battery.compensate(output);
+        }
+
+        intakeMotor.setPower(output);
+    }
+
+    private boolean voltageChanged() {
+        Battery battery = Battery.get();
+        return battery != null && battery.getVoltage() != appliedVoltage;
     }
 
     public void init() {
@@ -64,15 +77,13 @@ public class IntakeSubsystem {
         boolean slowChanged = triggerHeld != slowed;
         slowed = triggerHeld;
 
-        // toggle behavior (unchanged)
         if (leftBumper && rightBumper) {
             setState(intakeState.STOP);
         } else if (rightPressed) {
             setState(state == intakeState.REVERSE ? intakeState.STOP : intakeState.REVERSE);
         } else if (leftPressed) {
             setState(state == intakeState.FORWARD ? intakeState.STOP : intakeState.FORWARD);
-        } else if (slowChanged) {
-            // trigger pressed or released with no bumper input: update the speed
+        } else if (slowChanged || voltageChanged()) {
             applyPower();
         }
 
