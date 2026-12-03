@@ -153,14 +153,6 @@ public class DriveSubsystem {
         imu.resetYaw();
     }
 
-    public void setFieldCentric(boolean enabled) {
-        fieldCentric = enabled;
-    }
-
-    public boolean isFieldCentric() {
-        return fieldCentric;
-    }
-
     public void startTurnAround() {
         targetHeading = AngleUnit.normalizeDegrees(getYaw() + 180);
         turnTimer.reset();
@@ -171,9 +163,6 @@ public class DriveSubsystem {
         turning = false;
     }
 
-    public boolean isTurning() {
-        return turning;
-    }
 
     public double getHeadingError() {
         return AngleUnit.normalizeDegrees(targetHeading - getYaw());
@@ -214,7 +203,7 @@ public class DriveSubsystem {
         frontRight.setPower(batteryLimit(fr / max));
         backRight.setPower(batteryLimit(br / max));
     }
-
+//TODO use l207 for auto
     public void stop() {
         cancelTurn();
         drive(0, 0, 0);

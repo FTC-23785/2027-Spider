@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.teamcode.subsystems.Indexer.IndexConstants.IndexState;
-import org.firstinspires.ftc.teamcode.subsystems.Intake.IntakeConstants;
 
 public class IndexSubsystem {
     private Gamepad gamepad1;
@@ -14,8 +13,6 @@ public class IndexSubsystem {
     private IndexState state = IndexState.STOP;
 
     private CRServo indexerServo;
-    private boolean previousX;
-    private boolean previousY;
 
     private static IndexSubsystem instance;
 
@@ -44,8 +41,6 @@ public class IndexSubsystem {
     public void init() {
         indexerServo = hardwareMap.get(CRServo.class, IndexConstants.INDEXER_NAME);
         setState(IndexState.STOP);
-        previousX = false;
-        previousY = false;
     }
 
     public void loop() {
