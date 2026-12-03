@@ -8,8 +8,13 @@ import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.teamcode.subsystems.Battery;
 
 public class DriveSubsystem {
+    public static final double NORMAL_SPEED = 0.6;
+    public static final double BOOST_SPEED = 1.0;
+    public static final double BOOST_TRIGGER_THRESHOLD = 0.5;
+
     private final HardwareMap hardwareMap;
 
     private static DriveSubsystem instance;
@@ -90,7 +95,7 @@ public class DriveSubsystem {
             }
         }
 
-        driveFromSticks(-deadband(gamepad1.right_stick_x));
+        driveFromSticks(-deadband(gamepad1.right_stick_x) * getSpeedMultiplier());
     }
 
     public void driveWithTurn(double turn) {
@@ -102,8 +107,9 @@ public class DriveSubsystem {
     }
 
     private void driveFromSticks(double turn) {
-        double forward = deadband(gamepad1.left_stick_y);
-        double strafe = -deadband(gamepad1.left_stick_x);
+        double speed = getSpeedMultiplier();
+        double forward = deadband(gamepad1.left_stick_y) * speed;
+        double strafe = -deadband(gamepad1.left_stick_x) * speed;
 
         if (fieldCentric) {
             double heading = Math.toRadians(getYaw()) * DriveConstants.FIELD_CENTRIC_DIRECTION;
@@ -118,6 +124,14 @@ public class DriveSubsystem {
         }
 
         drive(forward, strafe, turn);
+    }
+
+    public boolean isBoosting() {
+        return gamepad1.left_trigger > BOOST_TRIGGER_THRESHOLD;
+    }
+
+    public double getSpeedMultiplier() {
+        return isBoosting() ? BOOST_SPEED : NORMAL_SPEED;
     }
 
     private void handleFieldCentricButtons() {
@@ -195,10 +209,10 @@ public class DriveSubsystem {
                 Math.max(Math.max(Math.abs(fl), Math.abs(bl)),
                         Math.max(Math.abs(fr), Math.abs(br))));
 
-        frontLeft.setPower(fl / max);
-        backLeft.setPower(bl / max);
-        frontRight.setPower(fr / max);
-        backRight.setPower(br / max);
+        frontLeft.setPower(batteryLimit(fl / max));
+        backLeft.setPower(batteryLimit(bl / max));
+        frontRight.setPower(batteryLimit(fr / max));
+        backRight.setPower(batteryLimit(br / max));
     }
 
     public void stop() {
@@ -208,5 +222,10 @@ public class DriveSubsystem {
 
     private double deadband(double value) {
         return Math.abs(value) < DriveConstants.DEADBAND ? 0 : value;
+    }
+
+    private double batteryLimit(double power) {
+        Battery battery = Battery.get();
+        return battery == null ? power : battery.limit(power);
     }
 }

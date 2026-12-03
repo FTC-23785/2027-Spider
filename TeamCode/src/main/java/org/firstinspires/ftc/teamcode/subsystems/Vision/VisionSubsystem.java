@@ -153,7 +153,6 @@ public class VisionSubsystem {
     }
 
 
-
     private static int clusterBaseOf(int id) {
         if (id < VisionConstants.FIRST_HIVE_TAG || id > VisionConstants.LAST_HIVE_TAG) {
             return -1;
@@ -289,21 +288,14 @@ public class VisionSubsystem {
         return target != null;
     }
 
-    public boolean isUpCellConfirmed() {
-        return upCellConfirmed;
-    }
-
-    public int getTargetClusterId() {
-        return target != null ? target.baseId : -1;
-    }
-
     public double getTx() {
         return target != null ? target.centerTxDeg : 0.0;
     }
+//TODO use Ty for flywheel speed for hood
 
-    public double getTy() {
-        return target != null ? target.centerTyDeg : 0.0;
-    }
+//    public double getTy() {
+//        return target != null ? target.centerTyDeg : 0.0;
+//    }
 
     public boolean isAligned() {
         return hasTarget() && Math.abs(getTx()) <= VisionConstants.ALIGN_TOLERANCE_DEG;
@@ -321,9 +313,5 @@ public class VisionSubsystem {
 
         double max = VisionConstants.ALIGN_MAX_POWER;
         return Math.max(-max, Math.min(max, turn));
-    }
-
-    public List<Integer> getVisibleIds() {
-        return new ArrayList<>(visibleIds);
     }
 }

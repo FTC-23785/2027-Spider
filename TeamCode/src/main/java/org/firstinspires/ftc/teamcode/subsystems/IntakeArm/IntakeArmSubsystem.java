@@ -3,16 +3,19 @@ package org.firstinspires.ftc.teamcode.subsystems.IntakeArm;
 
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.telemetry;
 
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
 
+import org.firstinspires.ftc.teamcode.subsystems.Drive.DriveConstants;
+
 public class IntakeArmSubsystem {
-    private HardwareMap hardwareMap;
-    private Gamepad gamepad1;
+    final private HardwareMap hardwareMap;
+    final private Gamepad gamepad1;
     private static IntakeArmSubsystem instance;
     private Servo intakeServo;
-    private boolean flipflop;
+
 
     public IntakeArmSubsystem(HardwareMap hardwareMap, Gamepad gamepad1){
         this.hardwareMap = hardwareMap;
@@ -26,15 +29,15 @@ public class IntakeArmSubsystem {
         return instance;
     }
     public void init(){
-        intakeServo = hardwareMap.get(Servo.class, "flowarm");
+        intakeServo = hardwareMap.get(Servo.class,IntakeArmConstants.servoName);
 
     }
     public void loop(){
-//        if(gamepad1.b) {
-//            intakeServo.setPosition(200);
-//        }else {
-//            intakeServo.setPosition(110);
-//        }
+        if(gamepad1.b) {
+            intakeServo.setPosition(IntakeArmConstants.deployed);
+        }else {
+            intakeServo.setPosition(IntakeArmConstants.up);
+       }
         telemetry.addData("servo pos", intakeServo.getPosition());
         telemetry.update();
     }
