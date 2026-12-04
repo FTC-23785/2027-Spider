@@ -105,12 +105,12 @@ public class VisionSubsystem {
             Map<Integer, ClusterView> byBase = new HashMap<>();
             for (LLResultTypes.FiducialResult tag : result.getFiducialResults()) {
                 int id = tag.getFiducialId();
-                visibleIds.add(id);
-
-                int base = clusterBaseOf(id);
-                if (base < 0 || !approvedClusters.contains(base)) {
+                int base = approvedClusterBaseOf(id);
+                if (base < 0) {
                     continue;
                 }
+                visibleIds.add(id);
+
                 ClusterView cv = byBase.get(base);
                 if (cv == null) {
                     cv = new ClusterView(base);
@@ -127,7 +127,7 @@ public class VisionSubsystem {
             target = pickUpCell(clusters);
         }
 
-        telemetry.addData("Vision visible IDs", visibleIds);
+        telemetry.addData("Vision our visible IDs", visibleIds);
         StringBuilder heights = new StringBuilder();
         for (ClusterView cv : clusters) {
             heights.append(cv.baseId).append("=")
@@ -153,12 +153,13 @@ public class VisionSubsystem {
     }
 
 
-    private static int clusterBaseOf(int id) {
-        if (id < VisionConstants.FIRST_HIVE_TAG || id > VisionConstants.LAST_HIVE_TAG) {
-            return -1;
+    private int approvedClusterBaseOf(int id) {
+        for (int base : approvedClusters) {
+            if (id >= base && id < base + VisionConstants.TAGS_PER_CLUSTER) {
+                return base;
+            }
         }
-        int index = (id - VisionConstants.FIRST_HIVE_TAG) / VisionConstants.TAGS_PER_CLUSTER;
-        return VisionConstants.FIRST_HIVE_TAG + index * VisionConstants.TAGS_PER_CLUSTER;
+        return -1;
     }
 
     private void solveCenter(ClusterView cv) {

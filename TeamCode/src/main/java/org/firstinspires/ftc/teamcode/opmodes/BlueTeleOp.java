@@ -65,6 +65,7 @@ public class BlueTeleOp extends OpMode {
 
         intake.loop();
         index.loop();
+        intakeArm.loop();
         flywheel.loop();
         flywheel.idle();
 

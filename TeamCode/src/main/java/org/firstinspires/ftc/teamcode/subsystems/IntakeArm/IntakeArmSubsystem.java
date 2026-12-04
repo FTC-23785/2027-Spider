@@ -11,7 +11,6 @@ public class IntakeArmSubsystem {
     private static IntakeArmSubsystem instance;
     private Servo intakeServo;
     private boolean deployed = false;
-    private boolean previousDpadUp = false;
 
     private IntakeArmSubsystem(HardwareMap hardwareMap, Gamepad gamepad1) {
         this.hardwareMap = hardwareMap;
@@ -31,18 +30,17 @@ public class IntakeArmSubsystem {
     public void init() {
         intakeServo = hardwareMap.get(Servo.class, IntakeArmConstants.servoName);
         deployed = false;
-        previousDpadUp = false;
         intakeServo.setPosition(IntakeArmConstants.up);
     }
 
     public void loop() {
-        boolean dpadUp = gamepad1.dpad_up;
-        if (dpadUp && !previousDpadUp) {
-            deployed = !deployed;
+        if (gamepad1.dpad_up) {
+            deployed = false;
+        } else if (gamepad1.dpad_down) {
+            deployed = true;
         }
-        previousDpadUp = dpadUp;
 
-        intakeServo.setPosition(deployed ? IntakeArmConstants.deployed : IntakeArmConstants.up);
+        intakeServo.setPosition(deployed ? IntakeArmConstants.down : IntakeArmConstants.up);
     }
 
     public boolean isDeployed() {

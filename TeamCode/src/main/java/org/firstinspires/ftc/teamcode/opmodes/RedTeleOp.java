@@ -65,6 +65,7 @@ public class RedTeleOp extends OpMode {
 
         intake.loop();
         index.loop();
+        intakeArm.loop();
         flywheel.loop();
         flywheel.idle();
 
