@@ -14,6 +14,11 @@ public class DriveSubsystem {
     public static final double NORMAL_SPEED = 0.6;
     public static final double BOOST_SPEED = 1.0;
     public static final double BOOST_TRIGGER_THRESHOLD = 0.5;
+    //tune ts (up for drifting, down for relax)
+    public static final double HEADING_HOLD_KP = 0.02;
+    public static final double HEADING_HOLD_MAX_POWER = 0.3;
+    public static final double HEADING_HOLD_TOLERANCE_DEGREES = 0.5;
+    public static final double HEADING_HOLD_DELAY_SECONDS = 0.25;
 
     private final HardwareMap hardwareMap;
 
@@ -34,6 +39,10 @@ public class DriveSubsystem {
     private boolean fieldCentric = DriveConstants.FIELD_CENTRIC_DEFAULT;
     private boolean previousY = false;
     private boolean previousStart = false;
+
+    private final ElapsedTime turnReleaseTimer = new ElapsedTime();
+    private boolean holdingHeading = false;
+    private double holdHeading = 0;
 
     private DriveSubsystem(HardwareMap hardwareMap, Gamepad gamepad1) {
         this.hardwareMap = hardwareMap;
@@ -95,13 +104,15 @@ public class DriveSubsystem {
             }
         }
 
-        driveFromSticks(-deadband(gamepad1.right_stick_x) * getSpeedMultiplier());
+        driveFromSticks(applyHeadingHold(-deadband(gamepad1.right_stick_x) * getSpeedMultiplier()));
     }
 
     public void driveWithTurn(double turn) {
         handleFieldCentricButtons();
         cancelTurn();
         previousB = gamepad1.b;
+        holdingHeading = false;
+        turnReleaseTimer.reset();
 
         driveFromSticks(turn);
     }
@@ -124,6 +135,36 @@ public class DriveSubsystem {
         }
 
         drive(forward, strafe, turn);
+    }
+
+    private double applyHeadingHold(double turn) {
+        if (turn != 0) {
+            holdingHeading = false;
+            turnReleaseTimer.reset();
+            return turn;
+        }
+
+        boolean translating = deadband(gamepad1.left_stick_y) != 0 || deadband(gamepad1.left_stick_x) != 0;
+        if (!translating) {
+            holdingHeading = false;
+            return 0;
+        }
+
+        if (!holdingHeading) {
+            if (turnReleaseTimer.seconds() < HEADING_HOLD_DELAY_SECONDS) {
+                return 0;
+            }
+            holdHeading = getYaw();
+            holdingHeading = true;
+        }
+
+        double error = AngleUnit.normalizeDegrees(holdHeading - getYaw());
+        if (Math.abs(error) <= HEADING_HOLD_TOLERANCE_DEGREES) {
+            return 0;
+        }
+
+        double correction = error * HEADING_HOLD_KP * DriveConstants.TURN_DIRECTION;
+        return Math.max(-HEADING_HOLD_MAX_POWER, Math.min(HEADING_HOLD_MAX_POWER, correction));
     }
 
     public boolean isBoosting() {
@@ -151,12 +192,14 @@ public class DriveSubsystem {
     public void resetHeading() {
         cancelTurn();
         imu.resetYaw();
+        holdingHeading = false;
     }
 
     public void startTurnAround() {
         targetHeading = AngleUnit.normalizeDegrees(getYaw() + 180);
         turnTimer.reset();
         turning = true;
+        holdingHeading = false;
     }
 
     public void cancelTurn() {
