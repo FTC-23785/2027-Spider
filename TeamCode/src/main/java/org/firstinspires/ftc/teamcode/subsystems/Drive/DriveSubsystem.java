@@ -32,7 +32,7 @@ public class DriveSubsystem {
     private boolean previousB = false;
 
     private boolean fieldCentric = DriveConstants.FIELD_CENTRIC_DEFAULT;
-    private boolean previousBack = false;
+    private boolean previousY = false;
     private boolean previousStart = false;
 
     private DriveSubsystem(HardwareMap hardwareMap, Gamepad gamepad1) {
@@ -135,11 +135,11 @@ public class DriveSubsystem {
     }
 
     private void handleFieldCentricButtons() {
-        boolean back = gamepad1.back;
-        if (back && !previousBack) {
+        boolean y = gamepad1.y;
+        if (y && !previousY) {
             resetHeading();
         }
-        previousBack = back;
+        previousY = y;
 
         boolean start = gamepad1.start;
         if (start && !previousStart) {
@@ -203,7 +203,7 @@ public class DriveSubsystem {
         frontRight.setPower(batteryLimit(fr / max));
         backRight.setPower(batteryLimit(br / max));
     }
-//TODO use l207 for auto
+    //TODO use l207 for auto
     public void stop() {
         cancelTurn();
         drive(0, 0, 0);
