@@ -18,11 +18,11 @@ public final class DriveConstants {
     public static final double FIELD_CENTRIC_DIRECTION = 1.0;
 
     //TODO tune this bs
-    public static final double TURN_KP = 0.012;
+    public static final double TURN_KP = 0.008;
     public static final double TURN_MIN_POWER = 0.15;
     public static final double TURN_MAX_POWER = 0.7;
     public static final double TURN_TOLERANCE_DEGREES = 2.0;
-    public static final double TURN_TIMEOUT_SECONDS = 3.0;
+    public static final double TURN_TIMEOUT_SECONDS = 1.5;
     public static final double TURN_DIRECTION = 1.0;
     public static final double HEADING_HOLD_KP = 0.02;
     public static final DcMotor.Direction FRONT_LEFT_DIRECTION = DcMotor.Direction.FORWARD;

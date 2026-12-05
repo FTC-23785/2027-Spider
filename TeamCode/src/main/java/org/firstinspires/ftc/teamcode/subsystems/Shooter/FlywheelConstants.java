@@ -10,14 +10,13 @@ public final class FlywheelConstants {
             DcMotorSimple.Direction.REVERSE;
 
     public static final DcMotor.RunMode RUN_MODE = DcMotor.RunMode.RUN_USING_ENCODER;
-    public static final DcMotor.ZeroPowerBehavior ZERO_POWER_BEHAVIOR =
-            DcMotor.ZeroPowerBehavior.FLOAT;
+    public static final DcMotor.ZeroPowerBehavior ZERO_POWER_BEHAVIOR = DcMotor.ZeroPowerBehavior.FLOAT;
 
     //TODO tune this PID bs
-    public static final double kP = 2.5;
+    public static final double kP = 3;
     public static final double kI = 0;
     public static final double kD = 0;
-    public static final double kF = 20;
+    public static final double kF = 17;
 
     public static final double SHOOT_VELOCITY_TPS = 1160.0;
     public static final double VELOCITY_TOLERANCE_TPS = 20.0;
