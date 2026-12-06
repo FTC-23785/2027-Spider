@@ -5,7 +5,6 @@ import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.subsystems.Battery;
 
 public class FlywheelSubsystem {
 
@@ -14,8 +13,6 @@ public class FlywheelSubsystem {
     private DcMotorEx flywheelMotor;
     private HardwareMap hardwareMap;
     private Gamepad gamepad1;
-
-    public double batteryVoltage;
 
     private double targetVelocityTPS = 0.0;
 
@@ -36,7 +33,6 @@ public class FlywheelSubsystem {
 
     public void init() {
         flywheelMotor = hardwareMap.get(DcMotorEx.class, FlywheelConstants.MOTOR_NAME);
-        batteryVoltage = readBatteryVoltage();
 
         flywheelMotor.setPower(0.0);
         flywheelMotor.setDirection(FlywheelConstants.MOTOR_DIRECTION);
@@ -46,29 +42,10 @@ public class FlywheelSubsystem {
                 FlywheelConstants.kP,
                 FlywheelConstants.kI,
                 FlywheelConstants.kD,
-                compensatedKF()
+                FlywheelConstants.kF
         );
 
         targetVelocityTPS = 0.0;
-    }
-
-    public void loop() {
-        batteryVoltage = readBatteryVoltage();
-        flywheelMotor.setVelocityPIDFCoefficients(
-                FlywheelConstants.kP,
-                FlywheelConstants.kI,
-                FlywheelConstants.kD,
-                compensatedKF()
-        );
-    }
-
-    private double readBatteryVoltage() {
-        Battery battery = Battery.get();
-        return battery == null ? Battery.NOMINAL_VOLTAGE : battery.getVoltage();
-    }
-
-    private double compensatedKF() {
-        return FlywheelConstants.kF * Battery.NOMINAL_VOLTAGE / batteryVoltage;
     }
 
     public void setVelocity(double ticksPerSecond) {
@@ -111,8 +88,6 @@ public class FlywheelSubsystem {
     public void addTelemetry(Telemetry telemetry) {
         telemetry.addData("flywheel target", targetVelocityTPS);
         telemetry.addData("flywheel velocity", getVelocity());
-        telemetry.addData("battery voltage", batteryVoltage);
         telemetry.addData("motor power", flywheelMotor.getPower());
-        telemetry.addData("est. motor voltage", flywheelMotor.getPower() * batteryVoltage);
     }
 }

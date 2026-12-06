@@ -8,7 +8,7 @@ import org.firstinspires.ftc.teamcode.subsystems.Battery;
 import org.firstinspires.ftc.teamcode.subsystems.Intake.IntakeConstants.intakeState;
 
 public class IntakeSubsystem {
-    private static final double SLOW_MULTIPLIER = 0.75;
+    private static final double SLOW_MULTIPLIER = 0.6;
 
     private DcMotor intakeMotor;
     private HardwareMap hardwareMap;

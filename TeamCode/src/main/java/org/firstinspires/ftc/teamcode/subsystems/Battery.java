@@ -7,7 +7,7 @@ import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
 public class Battery {
-    public static final double NOMINAL_VOLTAGE = 12.5;
+    public static final double NOMINAL_VOLTAGE = 11.5;
     public static final double BROWNOUT_VOLTAGE = 9.0;
     public static final double BROWNOUT_SCALE = 0.6;
     public static final double UPDATE_INTERVAL_MS = 250;

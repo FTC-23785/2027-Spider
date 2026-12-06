@@ -3,7 +3,6 @@ package org.firstinspires.ftc.teamcode.opmodes;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.teamcode.subsystems.Battery;
 import org.firstinspires.ftc.teamcode.subsystems.Drive.DriveSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Indexer.IndexSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Intake.IntakeSubsystem;
@@ -15,7 +14,6 @@ import org.firstinspires.ftc.teamcode.util.Robot;
 
 @TeleOp(name = "Red Main", group = "Main")
 public class RedTeleOp extends OpMode {
-    Battery battery;
     DriveSubsystem drive;
     IndexSubsystem index;
     IntakeSubsystem intake;
@@ -26,8 +24,6 @@ public class RedTeleOp extends OpMode {
     @Override
     public void init() {
         Robot.setAlliance(Alliance.RED);
-
-        battery = Battery.getInstance(hardwareMap);
 
         index = IndexSubsystem.getInstance(hardwareMap, gamepad1);
         drive = DriveSubsystem.getInstance(hardwareMap, gamepad1);
@@ -46,31 +42,23 @@ public class RedTeleOp extends OpMode {
 
     @Override
     public void init_loop() {
-        battery.update();
         vision.loop();
-
-        telemetry.addData("Battery voltage", battery.getVoltage());
     }
 
     @Override
     public void loop() {
-        battery.update();
         vision.loop();
 
         if (gamepad1.a && vision.hasTarget()) {
             drive.driveWithTurn(vision.getAlignTurnPower());
-        } else {
-            drive.drive();
         }
-
+        drive.drive();
         intake.loop();
         index.loop();
         intakeArm.loop();
-        flywheel.loop();
         flywheel.idle();
 
         telemetry.addData("Align ready (hold A)", vision.hasTarget());
-        telemetry.addData("Battery voltage", battery.getVoltage());
     }
 
     @Override

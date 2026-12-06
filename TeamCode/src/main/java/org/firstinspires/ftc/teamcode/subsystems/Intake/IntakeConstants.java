@@ -5,7 +5,7 @@ public class IntakeConstants {
 
     public enum intakeState {
         FORWARD(-1),
-        REVERSE(0.5),
+        REVERSE(0.9),
         STOP(0.0);
 
         private final double power;

@@ -8,7 +8,6 @@ import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
-import org.firstinspires.ftc.teamcode.subsystems.Battery;
 
 public class DriveSubsystem {
     public static final double NORMAL_SPEED = 0.6;
@@ -206,7 +205,6 @@ public class DriveSubsystem {
         turning = false;
     }
 
-
     public double getHeadingError() {
         return AngleUnit.normalizeDegrees(targetHeading - getYaw());
     }
@@ -241,10 +239,10 @@ public class DriveSubsystem {
                 Math.max(Math.max(Math.abs(fl), Math.abs(bl)),
                         Math.max(Math.abs(fr), Math.abs(br))));
 
-        frontLeft.setPower(batteryLimit(fl / max));
-        backLeft.setPower(batteryLimit(bl / max));
-        frontRight.setPower(batteryLimit(fr / max));
-        backRight.setPower(batteryLimit(br / max));
+        frontLeft.setPower(fl / max);
+        backLeft.setPower(bl / max);
+        frontRight.setPower(fr / max);
+        backRight.setPower(br / max);
     }
     //TODO use l207 for auto
     public void stop() {
@@ -254,10 +252,5 @@ public class DriveSubsystem {
 
     private double deadband(double value) {
         return Math.abs(value) < DriveConstants.DEADBAND ? 0 : value;
-    }
-
-    private double batteryLimit(double power) {
-        Battery battery = Battery.get();
-        return battery == null ? power : battery.limit(power);
     }
 }
