@@ -28,7 +28,7 @@ public class BlueTeleOp extends OpMode {
         index = IndexSubsystem.getInstance(hardwareMap, gamepad1);
         drive = DriveSubsystem.getInstance(hardwareMap, gamepad1);
         intake = IntakeSubsystem.getInstance(hardwareMap, gamepad1);
-        flywheel = FlywheelSubsystem.getInstance(hardwareMap, gamepad1);
+        flywheel = FlywheelSubsystem.getInstance(hardwareMap);
         intakeArm = IntakeArmSubsystem.getInstance(hardwareMap, gamepad1);
         vision = VisionSubsystem.getInstance(hardwareMap, telemetry);
 

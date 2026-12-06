@@ -12,21 +12,19 @@ public class FlywheelSubsystem {
 
     private DcMotorEx flywheelMotor;
     private HardwareMap hardwareMap;
-    private Gamepad gamepad1;
 
     private double targetVelocityTPS = 0.0;
 
-    private FlywheelSubsystem(HardwareMap hardwareMap, Gamepad gamepad1) {
+    private FlywheelSubsystem(HardwareMap hardwareMap) {
         this.hardwareMap = hardwareMap;
-        this.gamepad1 = gamepad1;
+
     }
 
-    public static FlywheelSubsystem getInstance(HardwareMap hardwareMap, Gamepad gamepad1) {
+    public static FlywheelSubsystem getInstance(HardwareMap hardwareMap) {
         if (instance == null) {
-            instance = new FlywheelSubsystem(hardwareMap, gamepad1);
+            instance = new FlywheelSubsystem(hardwareMap);
         } else {
             instance.hardwareMap = hardwareMap;
-            instance.gamepad1 = gamepad1;
         }
         return instance;
     }

@@ -1,23 +1,19 @@
 package org.firstinspires.ftc.teamcode.subsystems.Intake;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
-
-import org.firstinspires.ftc.teamcode.subsystems.Battery;
 import org.firstinspires.ftc.teamcode.subsystems.Intake.IntakeConstants.intakeState;
 
 public class IntakeSubsystem {
-    private static final double SLOW_MULTIPLIER = 0.6;
 
-    private DcMotor intakeMotor;
+    private DcMotorEx intakeMotor;
     private HardwareMap hardwareMap;
     private Gamepad gamepad1;
     private static IntakeSubsystem instance;
     private intakeState state = intakeState.STOP;
     private boolean slowed = false;
-    private double appliedVoltage = Battery.NOMINAL_VOLTAGE;
-
     private boolean previousLeftBumper = false;
     private boolean previousRightBumper = false;
 
@@ -25,7 +21,6 @@ public class IntakeSubsystem {
         this.hardwareMap = hardwareMap;
         this.gamepad1 = gamepad1;
     }
-
     public static IntakeSubsystem getInstance(HardwareMap hardwareMap, Gamepad gamepad1) {
         if (instance == null) {
             instance = new IntakeSubsystem(hardwareMap, gamepad1);
@@ -43,28 +38,24 @@ public class IntakeSubsystem {
 
     private void applyPower() {
         double power = state.getPower();
-        double output = slowed ? power * SLOW_MULTIPLIER : power;
-
-        Battery battery = Battery.get();
-        if (battery != null) {
-            appliedVoltage = battery.getVoltage();
-            output = battery.compensate(output);
-        }
-
+        double output = slowed ? power * IntakeConstants.SLOW_MULTIPLIER : power;
         intakeMotor.setPower(output);
     }
 
-    private boolean voltageChanged() {
-        Battery battery = Battery.get();
-        return battery != null && battery.getVoltage() != appliedVoltage;
-    }
 
     public void init() {
-        intakeMotor = hardwareMap.get(DcMotor.class, IntakeConstants.INTAKE_NAME);
+        intakeMotor = hardwareMap.get(DcMotorEx.class, IntakeConstants.INTAKE_NAME);
         slowed = false;
         setState(intakeState.STOP);
         previousLeftBumper = false;
         previousRightBumper = false;
+
+        intakeMotor.setVelocityPIDFCoefficients(
+                IntakeConstants.kP,
+                IntakeConstants.kI,
+                IntakeConstants.kD,
+                IntakeConstants.kF
+        );
     }
 
     public void loop() {
@@ -77,13 +68,11 @@ public class IntakeSubsystem {
         boolean slowChanged = triggerHeld != slowed;
         slowed = triggerHeld;
 
-        if (leftBumper && rightBumper) {
-            setState(intakeState.STOP);
-        } else if (rightPressed) {
-            setState(state == intakeState.REVERSE ? intakeState.STOP : intakeState.REVERSE);
-        } else if (leftPressed) {
+         if (rightPressed) {
             setState(state == intakeState.FORWARD ? intakeState.STOP : intakeState.FORWARD);
-        } else if (slowChanged || voltageChanged()) {
+        } else if (leftPressed) {
+            setState(state == intakeState.REVERSE ? intakeState.STOP : intakeState.REVERSE);
+        } else if (slowChanged) {
             applyPower();
         }
 

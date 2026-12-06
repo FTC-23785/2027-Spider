@@ -2,20 +2,23 @@ package org.firstinspires.ftc.teamcode.subsystems.Intake;
 
 public class IntakeConstants {
     public static final String INTAKE_NAME = "intake";
-
+    public static final double SLOW_MULTIPLIER = 0.45;
+    public static final double kP = 10;
+    public static final double kI = 2;
+    public static final double kD = 0;
+    public static final double kF = 10;
     public enum intakeState {
-        FORWARD(-1),
-        REVERSE(0.9),
+        FORWARD(0.9),
+        REVERSE(-1),
         STOP(0.0);
 
-        private final double power;
-
-        intakeState(double power) {
-            this.power = power;
+        private final double velocity;
+        intakeState(double velocity) {
+            this.velocity = velocity;
         }
 
         public double getPower() {
-            return power;
+            return velocity;
         }
     }
 }
