@@ -61,6 +61,8 @@ public class BlueTeleOp extends OpMode {
         flywheel.idle();
 
         telemetry.addData("Align ready (hold A)", vision.hasTarget());
+        telemetry.addData("flywheel target", flywheel.targetVelocityTPS);
+        telemetry.addData("flywheel velocity", flywheel.getVelocity());
     }
 
     @Override

@@ -13,7 +13,7 @@ public class FlywheelSubsystem {
     private DcMotorEx flywheelMotor;
     private HardwareMap hardwareMap;
 
-    private double targetVelocityTPS = 0.0;
+    public double targetVelocityTPS = 0.0;
 
     private FlywheelSubsystem(HardwareMap hardwareMap) {
         this.hardwareMap = hardwareMap;
