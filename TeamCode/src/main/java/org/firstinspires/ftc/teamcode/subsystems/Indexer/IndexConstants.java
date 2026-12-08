@@ -4,7 +4,7 @@ public class IndexConstants {
     public static final String INDEXER_NAME = "index";
 
     public enum IndexState {
-        SHOOT(1.0),
+        SHOOT(0.5),
         STOP(0.0);
 
         private final double power;

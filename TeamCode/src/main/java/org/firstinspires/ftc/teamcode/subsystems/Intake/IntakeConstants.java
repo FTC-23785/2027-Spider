@@ -8,8 +8,8 @@ public class IntakeConstants {
     public static final double kD = 0;
     public static final double kF = 10;
     public enum intakeState {
-        FORWARD(0.9),
-        REVERSE(-1),
+        FORWARD(600),
+        REVERSE(-600),
         STOP(0.0);
 
         private final double velocity;
@@ -17,7 +17,7 @@ public class IntakeConstants {
             this.velocity = velocity;
         }
 
-        public double getPower() {
+        public double getVelocity() {
             return velocity;
         }
     }

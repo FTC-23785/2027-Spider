@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems.Indexer;
 
 import com.qualcomm.robotcore.hardware.CRServo;
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -10,7 +11,7 @@ public class IndexSubsystem {
     private Gamepad gamepad1;
     private HardwareMap hardwareMap;
 
-    private CRServo indexerServo;
+    private DcMotor indexerMotor;
 
     private static IndexSubsystem instance;
 
@@ -31,12 +32,12 @@ public class IndexSubsystem {
     }
 
     public void setState(IndexState state) {
-        indexerServo.setPower(state.getPower());
+        indexerMotor.setPower(state.getPower());
     }
 
 
     public void init() {
-        indexerServo = hardwareMap.get(CRServo.class, IndexConstants.INDEXER_NAME);
+        indexerMotor = hardwareMap.get(DcMotor.class, IndexConstants.INDEXER_NAME);
         setState(IndexState.STOP);
     }
 

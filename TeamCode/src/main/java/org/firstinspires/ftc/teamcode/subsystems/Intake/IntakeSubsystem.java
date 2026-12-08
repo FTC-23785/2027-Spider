@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode.subsystems.Intake;
 
-import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
@@ -33,13 +32,13 @@ public class IntakeSubsystem {
 
     public void setState(intakeState state) {
         this.state = state;
-        applyPower();
+        applyVelocity();
     }
 
-    private void applyPower() {
-        double power = state.getPower();
-        double output = slowed ? power * IntakeConstants.SLOW_MULTIPLIER : power;
-        intakeMotor.setPower(output);
+    private void applyVelocity() {
+        double velocity = state.getVelocity();
+        double output = slowed ? velocity * IntakeConstants.SLOW_MULTIPLIER : velocity;
+        intakeMotor.setVelocity(output);
     }
 
 
@@ -73,7 +72,7 @@ public class IntakeSubsystem {
         } else if (leftPressed) {
             setState(state == intakeState.REVERSE ? intakeState.STOP : intakeState.REVERSE);
         } else if (slowChanged) {
-            applyPower();
+            applyVelocity();
         }
 
         previousLeftBumper = leftBumper;
