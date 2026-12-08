@@ -14,7 +14,7 @@ public final class FlywheelConstants {
             DcMotor.ZeroPowerBehavior.FLOAT;
 
     //TODO tune this PID bs
-    public static final double kP = 7;
+    public static final double kP = 8;
     public static final double kI = 0;
     public static final double kD = 0;
     public static final double kF = 20;
