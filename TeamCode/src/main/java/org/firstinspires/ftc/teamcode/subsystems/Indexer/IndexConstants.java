@@ -4,20 +4,23 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 public class IndexConstants {
     public static final String INDEXER_NAME = "index";
-    public static final DcMotorSimple.Direction DIRECTION = DcMotorSimple.Direction.FORWARD;
+    public static final DcMotorSimple.Direction DIRECTION = DcMotorSimple.Direction.REVERSE;
+    public static final double kP = 1;
+    public static final double kI = 0;
+    public static final double kD = 0;
+    public static final double kF = 0;
 
     public enum IndexState {
-        SHOOT(1.0),
+        SHOOT(100),
         STOP(0.0);
 
-        private final double power;
-
-        IndexState(double power) {
-            this.power = power;
+        private final double velocity;
+        IndexState(double velocity) {
+            this.velocity = velocity;
         }
 
-        public double getPower() {
-            return power;
+        public double getVelocity() {
+            return velocity;
         }
     }
 }

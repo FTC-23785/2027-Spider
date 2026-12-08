@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.subsystems.Indexer;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
@@ -10,7 +11,7 @@ public class IndexSubsystem {
     private Gamepad gamepad1;
     private HardwareMap hardwareMap;
 
-    private DcMotor indexerMotor;
+    private DcMotorEx indexerMotor;
 
     private static IndexSubsystem instance;
 
@@ -23,7 +24,6 @@ public class IndexSubsystem {
         if (instance == null) {
             instance = new IndexSubsystem(hardwareMap, gamepad1);
         } else {
-            // refresh references in case a new OpMode started
             instance.hardwareMap = hardwareMap;
             instance.gamepad1 = gamepad1;
         }
@@ -31,12 +31,11 @@ public class IndexSubsystem {
     }
 
     public void setState(IndexState state) {
-        indexerMotor.setPower(state.getPower());
+        indexerMotor.setPower(state.getVelocity());
     }
 
-
     public void init() {
-        indexerMotor = hardwareMap.get(DcMotor.class, IndexConstants.INDEXER_NAME);
+        indexerMotor = hardwareMap.get(DcMotorEx.class, IndexConstants.INDEXER_NAME);
         indexerMotor.setDirection(IndexConstants.DIRECTION);
         indexerMotor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
         indexerMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
@@ -44,7 +43,6 @@ public class IndexSubsystem {
     }
 
     public void loop() {
-
         if (gamepad1.right_trigger_pressed) {
             setState(IndexState.SHOOT);
         } else {
