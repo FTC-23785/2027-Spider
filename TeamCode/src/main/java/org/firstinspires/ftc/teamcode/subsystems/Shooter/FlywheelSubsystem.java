@@ -13,7 +13,7 @@ public class FlywheelSubsystem {
     private DcMotorEx flywheelMotor;
     private HardwareMap hardwareMap;
 
-    private double targetVelocityTPS = 0.0;
+    public double targetVelocityTPS = 0.0;
 
     private FlywheelSubsystem(HardwareMap hardwareMap) {
         this.hardwareMap = hardwareMap;
@@ -86,6 +86,5 @@ public class FlywheelSubsystem {
     public void addTelemetry(Telemetry telemetry) {
         telemetry.addData("flywheel target", targetVelocityTPS);
         telemetry.addData("flywheel velocity", getVelocity());
-        telemetry.addData("motor power", flywheelMotor.getPower());
     }
 }

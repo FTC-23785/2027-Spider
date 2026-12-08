@@ -10,8 +10,6 @@ public class IndexSubsystem {
     private Gamepad gamepad1;
     private HardwareMap hardwareMap;
 
-    private IndexState state = IndexState.STOP;
-
     private CRServo indexerServo;
 
     private static IndexSubsystem instance;
@@ -33,7 +31,6 @@ public class IndexSubsystem {
     }
 
     public void setState(IndexState state) {
-        this.state = state;
         indexerServo.setPower(state.getPower());
     }
 
