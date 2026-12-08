@@ -108,7 +108,6 @@ public class DriveSubsystem {
 
     public void driveWithTurn(double turn) {
         handleFieldCentricButtons();
-        cancelTurn();
         previousB = gamepad1.b;
         holdingHeading = false;
         turnReleaseTimer.reset();

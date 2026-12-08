@@ -6,13 +6,9 @@ import java.util.List;
 
 public class VisionConstants {
     public static final String LIMELIGHT_NAME = "limelight";
-
     public static final int APRILTAG_PIPELINE = 0;
-
     public static final int POLL_RATE_HZ = 100;
-
     public static final long MAX_STALENESS_MS = 100;
-
     public static final int TAGS_PER_CLUSTER = 4;
 
     public static final List<Integer> RED_CLUSTERS =

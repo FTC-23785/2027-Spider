@@ -42,13 +42,4 @@ public class IntakeArmSubsystem {
 
         intakeServo.setPosition(deployed ? IntakeArmConstants.down : IntakeArmConstants.up);
     }
-
-    public boolean isDeployed() {
-        return deployed;
-    }
-
-    public void addTelemetry(Telemetry telemetry) {
-        telemetry.addData("Intake Arm", deployed ? "DEPLOYED" : "UP");
-        telemetry.addData("Arm Servo Pos", intakeServo.getPosition());
-    }
 }

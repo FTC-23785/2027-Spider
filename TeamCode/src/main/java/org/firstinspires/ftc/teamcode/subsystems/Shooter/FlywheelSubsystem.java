@@ -86,6 +86,5 @@ public class FlywheelSubsystem {
     public void addTelemetry(Telemetry telemetry) {
         telemetry.addData("flywheel target", targetVelocityTPS);
         telemetry.addData("flywheel velocity", getVelocity());
-        telemetry.addData("motor power", flywheelMotor.getPower());
     }
 }
