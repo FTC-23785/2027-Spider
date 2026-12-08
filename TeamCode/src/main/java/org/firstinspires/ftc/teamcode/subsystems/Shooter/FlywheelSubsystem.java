@@ -30,7 +30,7 @@ public class FlywheelSubsystem {
     }
 
     public void init() {
-        flywheelMotor = hardwareMap.get(DcMotorEx.class, FlywheelConstants.MOTOR_NAME);
+        flywheelMotor = hardwareMap.get(DcMotorEx.class, FlywheelConstants.FLYWHEEL_NAME);
 
         flywheelMotor.setPower(0.0);
         flywheelMotor.setDirection(FlywheelConstants.MOTOR_DIRECTION);

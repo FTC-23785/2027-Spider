@@ -11,7 +11,7 @@ public final class DriveConstants {
     public static final String BACK_RIGHT_NAME = "br";
 
     public static final String IMU_NAME = "imu";
-    public static final RevHubOrientationOnRobot.LogoFacingDirection HUB_LOGO_DIRECTION = RevHubOrientationOnRobot.LogoFacingDirection.LEFT;
+    public static final RevHubOrientationOnRobot.LogoFacingDirection HUB_LOGO_DIRECTION = RevHubOrientationOnRobot.LogoFacingDirection.RIGHT;
     public static final RevHubOrientationOnRobot.UsbFacingDirection HUB_USB_DIRECTION = RevHubOrientationOnRobot.UsbFacingDirection.FORWARD;
 
     public static final boolean FIELD_CENTRIC_DEFAULT = true;

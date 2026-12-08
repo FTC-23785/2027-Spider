@@ -5,7 +5,7 @@ import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 public final class FlywheelConstants {
 
-    public static final String MOTOR_NAME = "flywheel";
+    public static final String FLYWHEEL_NAME = "flywheel";
     public static final DcMotorSimple.Direction MOTOR_DIRECTION =
             DcMotorSimple.Direction.REVERSE;
 

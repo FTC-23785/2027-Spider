@@ -35,9 +35,8 @@ public class DriveSubsystem {
     private double targetHeading = 0;
     private boolean previousB = false;
 
-    private boolean fieldCentric = DriveConstants.FIELD_CENTRIC_DEFAULT;
+    private final boolean fieldCentric = DriveConstants.FIELD_CENTRIC_DEFAULT;
     private boolean previousY = false;
-    private boolean previousStart = false;
 
     private final ElapsedTime turnReleaseTimer = new ElapsedTime();
     private boolean holdingHeading = false;
@@ -180,12 +179,6 @@ public class DriveSubsystem {
             resetHeading();
         }
         previousY = y;
-
-        boolean start = gamepad1.start;
-        if (start && !previousStart) {
-            fieldCentric = !fieldCentric;
-        }
-        previousStart = start;
     }
 
     public void resetHeading() {
