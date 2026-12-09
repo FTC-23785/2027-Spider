@@ -19,6 +19,6 @@ public final class FlywheelConstants {
     public static final double kD = 0;
     public static final double kF = 20;
 
-    public static final double SHOOT_VELOCITY_TPS = -1075.0;
+    public static final double SHOOT_VELOCITY_TPS = -1105.0;
     public static final double VELOCITY_TOLERANCE_TPS = 20.0;
 }
