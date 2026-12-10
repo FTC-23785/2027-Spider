@@ -1,56 +1,48 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
-import com.qualcomm.hardware.rev.RevHubOrientationOnRobot;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.IMU;
 import com.qualcomm.robotcore.util.ElapsedTime;
-import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.teamcode.subsystems.Drive.DriveConstants;
-import org.firstinspires.ftc.teamcode.subsystems.Intake.IntakeConstants;
-import org.firstinspires.ftc.teamcode.subsystems.Indexer.IndexConstants;
+import org.firstinspires.ftc.teamcode.subsystems.Drive.DriveSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.Indexer.IndexConstants.IndexState;
+import org.firstinspires.ftc.teamcode.subsystems.Indexer.IndexSubsystem;
+import org.firstinspires.ftc.teamcode.subsystems.Intake.IntakeConstants.intakeState;
+import org.firstinspires.ftc.teamcode.subsystems.Intake.IntakeSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter.FlywheelConstants;
+import org.firstinspires.ftc.teamcode.subsystems.Shooter.FlywheelSubsystem;
 
 @Autonomous(name = "AutoTemplate", group = "Auto")
 public class AutoTemplate extends LinearOpMode {
-
-    public static String IMU_NAME = "imu";
-    public static RevHubOrientationOnRobot.LogoFacingDirection LOGO_DIRECTION = RevHubOrientationOnRobot.LogoFacingDirection.RIGHT;
-    public static RevHubOrientationOnRobot.UsbFacingDirection USB_DIRECTION = RevHubOrientationOnRobot.UsbFacingDirection.UP;
 
     public static double MAX_INCHES_PER_SECOND = 50.0;
     public static double STRAFE_MULTIPLIER = 0.8;
     public static double RAMP_SECONDS = 0.25;
 
-    public static double HEADING_KP = 0.02;
-    public static double TURN_KP = 0.015;
-    public static double TURN_MIN_POWER = 0.12;
-    public static double TURN_TOLERANCE_DEGREES = 2.0;
-    public static double TURN_TIMEOUT_SECONDS = 3.0;
+    public static double FLYWHEEL_VELOCITY = FlywheelConstants.SHOOT_VELOCITY_TPS;
+    public static double FLYWHEEL_TOLERANCE = 30;
 
-    public static double FLYWHEEL_VELOCITY = 1500;
-    public static double FLYWHEEL_TOLERANCE = 50;
-    public static double FLYWHEEL_SPINUP_TIMEOUT = 2.0;
-
-    private DcMotor frontLeft;
-    private DcMotor frontRight;
-    private DcMotor backLeft;
-    private DcMotor backRight;
-    private DcMotor intakeMotor;
-    private DcMotor indexMotor;
-    private DcMotorEx flywheelMotor;
-    private IMU imu;
+    private DriveSubsystem drive;
+    private FlywheelSubsystem flywheel;
+    private IntakeSubsystem intake;
+    private IndexSubsystem index;
 
     private final ElapsedTime timer = new ElapsedTime();
     private double targetHeading = 0;
 
     @Override
     public void runOpMode() {
-        initHardware();
+        drive = DriveSubsystem.getInstance(hardwareMap, gamepad1);
+        flywheel = FlywheelSubsystem.getInstance(hardwareMap);
+        intake = IntakeSubsystem.getInstance(hardwareMap, gamepad1);
+        index = IndexSubsystem.getInstance(hardwareMap, gamepad1);
+
+        drive.init();
+        flywheel.init();
+        intake.init();
+        index.init();
 
         telemetry.addLine("Ready");
         telemetry.update();
@@ -58,52 +50,18 @@ public class AutoTemplate extends LinearOpMode {
         waitForStart();
         if (isStopRequested()) return;
 
-        imu.resetYaw();
+        drive.resetHeading();
         targetHeading = 0;
 //You CANNOT go negative direction--> turn to go backwards
-        startFlywheel(FLYWHEEL_VELOCITY);
+        startFlywheel();
         driveDistance(64, 25, 0);
         turnTo(-135);
-        waitForFlywheel();
-        runMotor(indexMotor, 1.0, 2.0);
+        waitForFlywheel(2.0);
         stopFlywheel();
         driveDistance(5, 15, -135);
         driveDistance(24, 25, 45);
 
-        stopMotor(indexMotor);
-        stopMotor(intakeMotor);
-        stopFlywheel();
-        stopDrive();
-    }
-
-    private void initHardware() {
-        frontLeft = hardwareMap.get(DcMotor.class, DriveConstants.FRONT_LEFT_NAME);
-        frontRight = hardwareMap.get(DcMotor.class, DriveConstants.FRONT_RIGHT_NAME);
-        backLeft = hardwareMap.get(DcMotor.class, DriveConstants.BACK_LEFT_NAME);
-        backRight = hardwareMap.get(DcMotor.class, DriveConstants.BACK_RIGHT_NAME);
-
-        frontLeft.setDirection(DriveConstants.FRONT_LEFT_DIRECTION);
-        frontRight.setDirection(DriveConstants.FRONT_RIGHT_DIRECTION);
-        backLeft.setDirection(DriveConstants.BACK_LEFT_DIRECTION);
-        backRight.setDirection(DriveConstants.BACK_RIGHT_DIRECTION);
-
-        for (DcMotor motor : new DcMotor[]{frontLeft, frontRight, backLeft, backRight}) {
-            motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-            motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-        }
-
-        imu = hardwareMap.get(IMU.class, IMU_NAME);
-        imu.initialize(new IMU.Parameters(new RevHubOrientationOnRobot(LOGO_DIRECTION, USB_DIRECTION)));
-
-        intakeMotor = hardwareMap.get(DcMotor.class, IntakeConstants.INTAKE_NAME);
-        intakeMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        indexMotor = hardwareMap.get(DcMotor.class, IndexConstants.INDEXER_NAME);
-        indexMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
-
-        flywheelMotor = hardwareMap.get(DcMotorEx.class, FlywheelConstants.FLYWHEEL_NAME);
-        flywheelMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
-        flywheelMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        stopAll();
     }
 
     public void driveDistance(double inches, double inchesPerSecond, double fieldDirectionDegrees) {
@@ -123,46 +81,52 @@ public class AutoTemplate extends LinearOpMode {
             double scale = Math.min(1.0, Math.min(t / ramp, (totalTime - t) / ramp));
             scale = Math.max(0.0, scale);
 
-            double heading = getHeading();
+            double heading = drive.getYaw();
             double headingRad = Math.toRadians(heading);
 
             double robotForward = fieldForward * Math.cos(headingRad) + fieldLeft * Math.sin(headingRad);
             double robotLeft = -fieldForward * Math.sin(headingRad) + fieldLeft * Math.cos(headingRad);
 
             double speed = inchesPerSecond * scale;
-            double y = speed * robotForward / MAX_INCHES_PER_SECOND;
-            double x = -speed * robotLeft / (MAX_INCHES_PER_SECOND * STRAFE_MULTIPLIER);
+            double forward = -speed * robotForward / MAX_INCHES_PER_SECOND;
+            double strafe = speed * robotLeft / (MAX_INCHES_PER_SECOND * STRAFE_MULTIPLIER);
+            double turn = headingCorrection(heading);
 
-            double error = angleWrap(targetHeading - heading);
-            double rx = -error * HEADING_KP;
-
-            setMecanumPowers(y, x, rx);
+            drive.drive(forward, strafe, turn);
 
             telemetry.addData("Move", "%.1f in @ %.1f in/s, dir %.0f", inches, inchesPerSecond, fieldDirectionDegrees);
             telemetry.addData("Time", "%.2f / %.2f s", t, totalTime);
             telemetry.addData("Heading", "%.1f (target %.1f)", heading, targetHeading);
+            addFlywheelTelemetry();
             telemetry.update();
         }
-        stopDrive();
+        drive.stop();
     }
 
     public void turnTo(double targetDegrees) {
         targetHeading = targetDegrees;
         timer.reset();
 
-        while (opModeIsActive() && timer.seconds() < TURN_TIMEOUT_SECONDS) {
-            double error = angleWrap(targetDegrees - getHeading());
-            if (Math.abs(error) < TURN_TOLERANCE_DEGREES) break;
+        while (opModeIsActive() && timer.seconds() < DriveConstants.TURN_TIMEOUT_SECONDS) {
+            double error = AngleUnit.normalizeDegrees(targetDegrees - drive.getYaw());
+            if (Math.abs(error) <= DriveConstants.TURN_TOLERANCE_DEGREES) break;
 
-            double power = Range.clip(error * TURN_KP, -1, 1);
-            if (Math.abs(power) < TURN_MIN_POWER) power = Math.signum(power) * TURN_MIN_POWER;
+            double magnitude = Math.abs(error * DriveConstants.TURN_KP);
+            magnitude = Math.max(DriveConstants.TURN_MIN_POWER, Math.min(DriveConstants.TURN_MAX_POWER, magnitude));
 
-            setMecanumPowers(0, 0, -power);
+            drive.drive(0, 0, Math.signum(error) * magnitude * DriveConstants.TURN_DIRECTION);
 
             telemetry.addData("Turn", "target %.1f, error %.1f", targetDegrees, error);
+            addFlywheelTelemetry();
             telemetry.update();
         }
-        stopDrive();
+        drive.stop();
+    }
+
+    private double headingCorrection(double heading) {
+        double error = AngleUnit.normalizeDegrees(targetHeading - heading);
+        double correction = error * DriveConstants.HEADING_HOLD_KP * DriveConstants.TURN_DIRECTION;
+        return Math.max(-DriveSubsystem.HEADING_HOLD_MAX_POWER, Math.min(DriveSubsystem.HEADING_HOLD_MAX_POWER, correction));
     }
 
     public void waitSeconds(double seconds) {
@@ -172,65 +136,67 @@ public class AutoTemplate extends LinearOpMode {
         }
     }
 
-    public void runMotor(DcMotor motor, double power, double seconds) {
-        motor.setPower(power);
-        waitSeconds(seconds);
-        motor.setPower(0);
-    }
-
-    public void startMotor(DcMotor motor, double power) {
-        motor.setPower(power);
-    }
-
-    public void stopMotor(DcMotor motor) {
-        motor.setPower(0);
-    }
-
-    public void startFlywheel(double velocity) {
-        flywheelMotor.setVelocity(velocity);
-    }
-
-    public void waitForFlywheel() {
-        timer.reset();
-        while (opModeIsActive() && timer.seconds() < FLYWHEEL_SPINUP_TIMEOUT
-                && Math.abs(flywheelMotor.getVelocity() - FLYWHEEL_VELOCITY) > FLYWHEEL_TOLERANCE) {
-            telemetry.addData("Flywheel", "%.0f / %.0f", flywheelMotor.getVelocity(), FLYWHEEL_VELOCITY);
-            telemetry.update();
-        }
+    public void startFlywheel() {
+        flywheel.setVelocity(FLYWHEEL_VELOCITY);
     }
 
     public void stopFlywheel() {
-        flywheelMotor.setVelocity(0);
+        flywheel.stop();
     }
 
-    private void setMecanumPowers(double y, double x, double rx) {
-        double fl = y + x + rx;
-        double bl = y - x + rx;
-        double fr = y - x - rx;
-        double br = y + x - rx;
-
-        double max = Math.max(1.0, Math.max(Math.max(Math.abs(fl), Math.abs(bl)), Math.max(Math.abs(fr), Math.abs(br))));
-
-        frontLeft.setPower(fl / max);
-        backLeft.setPower(bl / max);
-        frontRight.setPower(fr / max);
-        backRight.setPower(br / max);
+    public boolean flywheelAtSpeed() {
+        double target = flywheel.getTargetVelocity();
+        return Math.abs(target) > 0 && Math.abs(flywheel.getVelocity() - target) <= FLYWHEEL_TOLERANCE;
     }
 
-    private void stopDrive() {
-        frontLeft.setPower(0);
-        frontRight.setPower(0);
-        backLeft.setPower(0);
-        backRight.setPower(0);
+    public void waitForFlywheel(double feedSeconds) {
+        ElapsedTime loopTimer = new ElapsedTime();
+        double fedTime = 0;
+
+        while (opModeIsActive() && fedTime < feedSeconds) {
+            double dt = loopTimer.seconds();
+            loopTimer.reset();
+
+            boolean atSpeed = flywheelAtSpeed();
+            if (atSpeed) {
+                index.setState(IndexState.SHOOT);
+                fedTime += dt;
+            } else {
+                index.setState(IndexState.STOP);
+            }
+
+            addFlywheelTelemetry();
+            telemetry.addData("Indexer", atSpeed ? "FEEDING" : "WAITING");
+            telemetry.addData("Fed", "%.2f / %.2f s", fedTime, feedSeconds);
+            telemetry.update();
+        }
+        stopIndexer();
     }
 
-    private double getHeading() {
-        return imu.getRobotYawPitchRollAngles().getYaw(AngleUnit.DEGREES);
+    public void stopIndexer() {
+        index.setState(IndexState.STOP);
     }
 
-    private double angleWrap(double degrees) {
-        while (degrees > 180) degrees -= 360;
-        while (degrees < -180) degrees += 360;
-        return degrees;
+    public void startIntake() {
+        intake.setState(intakeState.FORWARD);
+    }
+
+    public void reverseIntake() {
+        intake.setState(intakeState.REVERSE);
+    }
+
+    public void stopIntake() {
+        intake.setState(intakeState.STOP);
+    }
+
+    private void stopAll() {
+        stopIndexer();
+        stopIntake();
+        stopFlywheel();
+        drive.stop();
+    }
+
+    private void addFlywheelTelemetry() {
+        telemetry.addData("Flywheel", "%.0f / %.0f", flywheel.getVelocity(), flywheel.getTargetVelocity());
     }
 }
