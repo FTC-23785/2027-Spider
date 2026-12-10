@@ -54,14 +54,13 @@ public class BlueAuto extends LinearOpMode {
         targetHeading = 0;
 //You CANNOT go negative direction--> turn to go backwards
         startFlywheel();
-        driveDistance(63, 15, 0);
-        turnTo(90);
+        driveDistance(2, 15, 0);
         waitForFlywheel(10.0);
         stopFlywheel();
-        turnTo(180);
-        driveDistance(60, 15, 180);
         turnTo(90);
-        driveDistance(57, 15, 90);
+        driveDistance(48, 15, 90);
+        turnTo(0);
+        driveDistance(30, 15, 0);
 
         stopAll();
     }

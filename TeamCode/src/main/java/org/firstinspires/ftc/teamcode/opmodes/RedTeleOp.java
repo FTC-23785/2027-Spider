@@ -36,7 +36,7 @@ public class RedTeleOp extends OpMode {
         intake.init();
         index.init();
         flywheel.init();
-//        intakeArm.init();
+        intakeArm.init();
         vision.init();
     }
 
@@ -56,7 +56,7 @@ public class RedTeleOp extends OpMode {
         drive.drive();
         intake.loop();
         index.loop();
-//        intakeArm.loop();
+        intakeArm.loop();
         flywheel.idle();
 
         telemetry.addData("Align ready (hold A)", vision.hasTarget());
