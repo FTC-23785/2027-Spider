@@ -17,5 +17,6 @@ public final class FlywheelConstants {
     public static final double kF = 20;
 
     public static final double TUNER_START_SPEED = 1085;
-    public static final double TUNER_STEP = 10;
+    public static final double TUNER_STEP_UP = 10;
+    public static final double TUNER_STEP_DOWN = 5;
 }

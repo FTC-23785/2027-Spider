@@ -1,7 +1,8 @@
 package org.firstinspires.ftc.teamcode.opmodes;
 
 import static org.firstinspires.ftc.teamcode.subsystems.Shooter.FlywheelConstants.TUNER_START_SPEED;
-import static org.firstinspires.ftc.teamcode.subsystems.Shooter.FlywheelConstants.TUNER_STEP;
+import static org.firstinspires.ftc.teamcode.subsystems.Shooter.FlywheelConstants.TUNER_STEP_DOWN;
+import static org.firstinspires.ftc.teamcode.subsystems.Shooter.FlywheelConstants.TUNER_STEP_UP;
 
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -42,8 +43,8 @@ public class FlywheelTuner extends OpMode {
 
         drive.teleOp(gamepad1.a && vision.hasTarget, vision.tx);
 
-        if (gamepad1.dpadRightWasPressed()) speed += TUNER_STEP;
-        if (gamepad1.dpadLeftWasPressed()) speed -= TUNER_STEP;
+        if (gamepad1.dpadRightWasPressed()) speed += TUNER_STEP_UP;
+        if (gamepad1.dpadLeftWasPressed()) speed -= TUNER_STEP_DOWN;
         flywheel.setSpeed(speed);
 
         index.loop();

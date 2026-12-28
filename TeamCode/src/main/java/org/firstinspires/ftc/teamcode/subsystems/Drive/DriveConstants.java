@@ -18,12 +18,11 @@ public final class DriveConstants {
     public static final GoBildaPinpointDriver.EncoderDirection X_POD_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD;
     public static final GoBildaPinpointDriver.EncoderDirection Y_POD_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD;
 
-    public static final double NORMAL_SPEED = 0.6;
+    public static final double NORMAL_SPEED = 0.7;
     public static final double BOOST_SPEED = 1.0;
     public static final double BOOST_TRIGGER_THRESHOLD = 0.5;
     public static final double DEADBAND = 0.05;
 
-    //TODO tune this bs
     public static final double TURN_KP = 0.02;
     public static final double TURN_KD = 0.0015;
     public static final double TURN_TOLERANCE = 1.0;
