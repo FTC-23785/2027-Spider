@@ -25,7 +25,7 @@ public class DriveSubsystem {
     public double y = 0;
     public double heading = 0;
     private double turnRate = 0;
-    private double targetHeading = 0;
+    private double targetHeading = Double.NaN;
 
     public DriveSubsystem(HardwareMap hardwareMap, Gamepad gamepad1) {
         this.gamepad1 = gamepad1;
@@ -74,6 +74,7 @@ public class DriveSubsystem {
     }
 
     public void teleOp(boolean aiming, double tx) {
+        if (Double.isNaN(targetHeading)) targetHeading = heading;
         if (gamepad1.yWasPressed()) resetPosition();
         if (gamepad1.bWasPressed()) targetHeading = heading + 180;
 
