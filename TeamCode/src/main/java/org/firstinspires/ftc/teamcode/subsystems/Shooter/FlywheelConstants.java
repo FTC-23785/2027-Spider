@@ -5,8 +5,8 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 public final class FlywheelConstants {
     public static final String FLYWHEEL_NAME = "flywheel";
     public static final DcMotor.Direction MOTOR_DIRECTION = DcMotor.Direction.FORWARD;
-
-    public static final double[] SPEED_EQUATION = {1085};
+//for equation, big exponent to small(left to right)
+    public static final double[] SPEED_EQUATION = {10, 0, 30};
 
     public static final double TOLERANCE = 30;
 
