@@ -6,7 +6,7 @@ public final class FlywheelConstants {
     public static final String FLYWHEEL_NAME = "flywheel";
     public static final DcMotor.Direction MOTOR_DIRECTION = DcMotor.Direction.FORWARD;
 //for equation, big exponent to small(left to right)
-    public static final double[] SPEED_EQUATION = {10, 0, 30};
+    public static final double[] SPEED_EQUATION = {1085};
 
     public static final double TOLERANCE = 30;
 
@@ -17,5 +17,5 @@ public final class FlywheelConstants {
     public static final double kF = 20;
 
     public static final double TUNER_START_SPEED = 1085;
-    public static final double TUNER_STEP = 25;
+    public static final double TUNER_STEP = 15;
 }
