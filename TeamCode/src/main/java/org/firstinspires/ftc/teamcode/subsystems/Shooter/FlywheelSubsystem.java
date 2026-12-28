@@ -33,7 +33,4 @@ public class FlywheelSubsystem {
         return motor.getVelocity();
     }
 
-    public boolean isReady() {
-        return target > 0 && Math.abs(getSpeed() - target) <= TOLERANCE;
-    }
 }
