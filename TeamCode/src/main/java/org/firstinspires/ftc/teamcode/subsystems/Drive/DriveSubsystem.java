@@ -31,6 +31,8 @@ public class DriveSubsystem {
     private IMU imu;
 
     private final ElapsedTime turnTimer = new ElapsedTime();
+    private final ElapsedTime settleTimer = new ElapsedTime();
+    private boolean settling = false;
     private boolean turning = false;
     private double targetHeading = 0;
     private boolean previousB = false;
@@ -191,6 +193,7 @@ public class DriveSubsystem {
         targetHeading = AngleUnit.normalizeDegrees(getYaw() + 180);
         turnTimer.reset();
         turning = true;
+        settling = false;
         holdingHeading = false;
     }
 
@@ -203,23 +206,39 @@ public class DriveSubsystem {
     }
 
     private double updateTurn() {
-        double error = getHeadingError();
-
-        if (Math.abs(error) <= DriveConstants.TURN_TOLERANCE_DEGREES
-                || turnTimer.seconds() >= DriveConstants.TURN_TIMEOUT_SECONDS) {
+        if (turnTimer.seconds() >= DriveConstants.TURN_TIMEOUT_SECONDS) {
             turning = false;
             return 0;
         }
 
-        double magnitude = Math.abs(error * DriveConstants.TURN_KP);
-        magnitude = Math.max(DriveConstants.TURN_MIN_POWER, Math.min(DriveConstants.TURN_MAX_POWER, magnitude));
+        double error = getHeadingError();
 
-        return Math.signum(error) * magnitude * DriveConstants.TURN_DIRECTION;
+        if (Math.abs(error) <= DriveConstants.TURN_TOLERANCE_DEGREES) {
+            if (!settling) {
+                settling = true;
+                settleTimer.reset();
+            }
+            if (settleTimer.seconds() >= DriveConstants.TURN_SETTLE_SECONDS) {
+                turning = false;
+            }
+            return 0;
+        }
+        settling = false;
+
+        double output = error * DriveConstants.TURN_KP - getYawRate() * DriveConstants.TURN_KD;
+        double magnitude = Math.max(DriveConstants.TURN_MIN_POWER,
+                Math.min(DriveConstants.TURN_MAX_POWER, Math.abs(output)));
+
+        return Math.signum(output) * magnitude * DriveConstants.TURN_DIRECTION;
     }
 
     public double getYaw() {
         return imu.getRobotYawPitchRollAngles()
                 .getYaw(AngleUnit.DEGREES);
+    }
+
+    public double getYawRate() {
+        return imu.getRobotAngularVelocity(AngleUnit.DEGREES).zRotationRate;
     }
 
     public void drive(double forward, double strafe, double turn) {

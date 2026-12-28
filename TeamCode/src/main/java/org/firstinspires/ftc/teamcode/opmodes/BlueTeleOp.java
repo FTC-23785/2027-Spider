@@ -50,7 +50,7 @@ public class BlueTeleOp extends OpMode {
         vision.loop();
 
         if (gamepad1.a && vision.hasTarget()) {
-            drive.driveWithTurn(vision.getAlignTurnPower());
+            drive.driveWithTurn(vision.getAlignTurnPower(drive.getYawRate()));
         } else {
             drive.drive();
         }

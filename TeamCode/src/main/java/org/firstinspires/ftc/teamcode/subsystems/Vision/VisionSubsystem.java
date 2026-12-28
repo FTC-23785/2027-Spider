@@ -230,11 +230,12 @@ public class VisionSubsystem {
         return hasTarget() && Math.abs(getTx()) <= VisionConstants.ALIGN_TOLERANCE_DEG;
     }
 
-    public double getAlignTurnPower() {
+    public double getAlignTurnPower(double yawRate) {
         if (!hasTarget() || isAligned()) {
             return 0.0;
         }
-        double turn = VisionConstants.ALIGN_DIRECTION * VisionConstants.ALIGN_KP * getTx();
+        double turn = VisionConstants.ALIGN_DIRECTION * VisionConstants.ALIGN_KP * getTx()
+                - yawRate * VisionConstants.ALIGN_KD;
 
         if (Math.abs(turn) < VisionConstants.ALIGN_MIN_POWER) {
             turn = Math.copySign(VisionConstants.ALIGN_MIN_POWER, turn);

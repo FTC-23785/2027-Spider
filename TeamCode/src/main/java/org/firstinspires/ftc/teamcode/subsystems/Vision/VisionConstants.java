@@ -19,12 +19,13 @@ public class VisionConstants {
     public static final double[] TAG_OFFSETS_IN = {-6.5, -2.75, 2.75, 6.5};
 
     public static final long ROW_MEMORY_MS = 500;
-
-    public static final double ALIGN_KP = 0.02;
+//CHANGE ALIGN for A button
+    public static final double ALIGN_KP = 0.03;
+    public static final double ALIGN_KD = 0.001;
 
     public static final double ALIGN_MIN_POWER = 0.08;
     //TODO raise l35 if robot stops short--> lower is stops far ykyk
-    public static final double ALIGN_MAX_POWER = 0.35;
+    public static final double ALIGN_MAX_POWER = 0.6;
 
     public static final double ALIGN_TOLERANCE_DEG = 1.0;
     //TODO if turns the wrong way flip l39 to -1.0
