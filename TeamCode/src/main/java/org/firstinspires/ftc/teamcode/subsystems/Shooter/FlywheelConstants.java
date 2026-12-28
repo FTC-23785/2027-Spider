@@ -11,8 +11,8 @@ public final class FlywheelConstants {
     public static final double TOLERANCE = 30;
 
     //TODO tune this PID bs
-    public static final double kP = 8;
-    public static final double kI = 0;
+    public static final double kP = 40;
+    public static final double kI = 1;
     public static final double kD = 0;
     public static final double kF = 20;
 
