@@ -24,16 +24,8 @@ public class FlywheelSubsystem {
     }
 
     public void setSpeedForDistance(double distance) {
-        int last = DISTANCES.length - 1;
-        double speed = distance <= DISTANCES[0] ? SPEEDS[0] : SPEEDS[last];
-
-        for (int i = 0; i < last; i++) {
-            if (distance > DISTANCES[i] && distance <= DISTANCES[i + 1]) {
-                double percent = (distance - DISTANCES[i]) / (DISTANCES[i + 1] - DISTANCES[i]);
-                speed = SPEEDS[i] + percent * (SPEEDS[i + 1] - SPEEDS[i]);
-            }
-        }
-
+        double speed = 0;
+        for (double coefficient : SPEED_EQUATION) speed = speed * distance + coefficient;
         setSpeed(speed);
     }
 
