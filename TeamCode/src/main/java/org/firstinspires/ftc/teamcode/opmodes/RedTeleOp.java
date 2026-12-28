@@ -10,56 +10,50 @@ import org.firstinspires.ftc.teamcode.subsystems.IntakeArm.IntakeArmSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Shooter.FlywheelSubsystem;
 import org.firstinspires.ftc.teamcode.subsystems.Vision.VisionSubsystem;
 import org.firstinspires.ftc.teamcode.util.Alliance;
-import org.firstinspires.ftc.teamcode.util.Robot;
 
 @TeleOp(name = "Red Main", group = "Main")
 public class RedTeleOp extends OpMode {
-    DriveSubsystem drive;
-    IndexSubsystem index;
-    IntakeSubsystem intake;
-    FlywheelSubsystem flywheel;
-    IntakeArmSubsystem intakeArm;
-    VisionSubsystem vision;
+    private DriveSubsystem drive;
+    private VisionSubsystem vision;
+    private FlywheelSubsystem flywheel;
+    private IndexSubsystem index;
+    private IntakeSubsystem intake;
+    private IntakeArmSubsystem intakeArm;
 
     @Override
     public void init() {
-        Robot.setAlliance(Alliance.RED);
-
-        index = IndexSubsystem.getInstance(hardwareMap, gamepad1);
-        drive = DriveSubsystem.getInstance(hardwareMap, gamepad1);
-        intake = IntakeSubsystem.getInstance(hardwareMap, gamepad1);
-        flywheel = FlywheelSubsystem.getInstance(hardwareMap);
-        intakeArm = IntakeArmSubsystem.getInstance(hardwareMap, gamepad1);
-        vision = VisionSubsystem.getInstance(hardwareMap, telemetry);
-
-        drive.init();
-        intake.init();
-        index.init();
-        flywheel.init();
-        intakeArm.init();
-        vision.init();
+        drive = new DriveSubsystem(hardwareMap, gamepad1);
+        vision = new VisionSubsystem(hardwareMap, Alliance.RED);
+        flywheel = new FlywheelSubsystem(hardwareMap);
+        index = new IndexSubsystem(hardwareMap, gamepad1);
+        intake = new IntakeSubsystem(hardwareMap, gamepad1);
+        intakeArm = new IntakeArmSubsystem(hardwareMap, gamepad1);
     }
 
     @Override
     public void init_loop() {
+        drive.update();
         vision.loop();
+        telemetry.addData("Pinpoint connected", drive.connected);
+        telemetry.addData("Sees hive", vision.hasTarget);
     }
 
     @Override
     public void loop() {
+        drive.update();
         vision.loop();
 
-        if (gamepad1.a && vision.hasTarget()) {
-            drive.driveWithTurn(vision.getAlignTurnPower(drive.getYawRate()));
-        }
-
-        drive.drive();
+        drive.teleOp(gamepad1.a && vision.hasTarget, vision.tx);
+        flywheel.setSpeedForDistance(vision.distance);
+        index.loop(flywheel.isReady());
         intake.loop();
-        index.loop();
         intakeArm.loop();
-        flywheel.idle();
 
-        telemetry.addData("Align ready (hold A)", vision.hasTarget());
+        telemetry.addData("Pinpoint connected", drive.connected);
+        telemetry.addData("Position", "x %.1f, y %.1f, heading %.1f", drive.x, drive.y, drive.heading);
+        telemetry.addData("Sees hive (hold A to aim)", vision.hasTarget);
+        telemetry.addData("Distance", "%.1f", vision.distance);
+        telemetry.addData("Flywheel", "%.0f / %.0f", flywheel.getSpeed(), flywheel.target);
     }
 
     @Override

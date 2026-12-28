@@ -1,90 +1,52 @@
 package org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
+import static org.firstinspires.ftc.teamcode.subsystems.Shooter.FlywheelConstants.*;
+
+import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
-import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
-
 public class FlywheelSubsystem {
+    private final DcMotorEx motor;
+    public double target = 0;
 
-    private static FlywheelSubsystem instance;
-
-    private DcMotorEx flywheelMotor;
-    private HardwareMap hardwareMap;
-
-    public double targetVelocityTPS = 0.0;
-
-    private FlywheelSubsystem(HardwareMap hardwareMap) {
-        this.hardwareMap = hardwareMap;
-
+    public FlywheelSubsystem(HardwareMap hardwareMap) {
+        motor = hardwareMap.get(DcMotorEx.class, FLYWHEEL_NAME);
+        motor.setDirection(MOTOR_DIRECTION);
+        motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        motor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        motor.setVelocityPIDFCoefficients(kP, kI, kD, kF);
     }
 
-    public static FlywheelSubsystem getInstance(HardwareMap hardwareMap) {
-        if (instance == null) {
-            instance = new FlywheelSubsystem(hardwareMap);
-        } else {
-            instance.hardwareMap = hardwareMap;
-        }
-        return instance;
+    public void setSpeed(double speed) {
+        target = speed;
+        motor.setVelocity(speed);
     }
 
-    public void init() {
-        flywheelMotor = hardwareMap.get(DcMotorEx.class, FlywheelConstants.FLYWHEEL_NAME);
+    public void setSpeedForDistance(double distance) {
+        int last = DISTANCES.length - 1;
+        double speed = distance <= DISTANCES[0] ? SPEEDS[0] : SPEEDS[last];
 
-        flywheelMotor.setPower(0.0);
-        flywheelMotor.setDirection(FlywheelConstants.MOTOR_DIRECTION);
-        flywheelMotor.setZeroPowerBehavior(FlywheelConstants.ZERO_POWER_BEHAVIOR);
-        flywheelMotor.setMode(FlywheelConstants.RUN_MODE);
-        flywheelMotor.setVelocityPIDFCoefficients(
-                FlywheelConstants.kP,
-                FlywheelConstants.kI,
-                FlywheelConstants.kD,
-                FlywheelConstants.kF
-        );
+        for (int i = 0; i < last; i++) {
+            if (distance > DISTANCES[i] && distance <= DISTANCES[i + 1]) {
+                double percent = (distance - DISTANCES[i]) / (DISTANCES[i + 1] - DISTANCES[i]);
+                speed = SPEEDS[i] + percent * (SPEEDS[i + 1] - SPEEDS[i]);
+            }
+        }
 
-        targetVelocityTPS = 0.0;
+        setSpeed(speed);
     }
 
-    public void setVelocity(double ticksPerSecond) {
-        if (!Double.isFinite(ticksPerSecond)) {
-            throw new IllegalArgumentException("Flywheel velocity must be finite.");
-        }
+    public double getSpeed() {
+        return motor.getVelocity();
+    }
 
-        if (ticksPerSecond == 0.0) {
-            stop();
-            return;
-        }
-
-        targetVelocityTPS = ticksPerSecond;
-        flywheelMotor.setVelocity(targetVelocityTPS);
+    public boolean isReady() {
+        return target > 0 && Math.abs(getSpeed() - target) <= TOLERANCE;
     }
 
     public void stop() {
-        targetVelocityTPS = 0.0;
-        flywheelMotor.setPower(0.0);
-    }
-
-    public double getVelocity() {
-        return flywheelMotor.getVelocity();
-    }
-
-    public double getTargetVelocity() {
-        return targetVelocityTPS;
-    }
-
-    public boolean isAtSpeed() {
-        return Math.abs(targetVelocityTPS) > 0.0
-                && Math.abs(getVelocity() - targetVelocityTPS)
-                <= FlywheelConstants.VELOCITY_TOLERANCE_TPS;
-    }
-
-    public void idle() {
-        setVelocity(FlywheelConstants.SHOOT_VELOCITY_TPS);
-    }
-
-    public void addTelemetry(Telemetry telemetry) {
-        telemetry.addData("flywheel target", targetVelocityTPS);
-        telemetry.addData("flywheel velocity", getVelocity());
+        target = 0;
+        motor.setPower(0);
     }
 }

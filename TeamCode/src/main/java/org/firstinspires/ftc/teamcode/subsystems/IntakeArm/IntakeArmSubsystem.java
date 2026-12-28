@@ -1,45 +1,23 @@
 package org.firstinspires.ftc.teamcode.subsystems.IntakeArm;
 
+import static org.firstinspires.ftc.teamcode.subsystems.IntakeArm.IntakeArmConstants.*;
+
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.Servo;
-import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class IntakeArmSubsystem {
-    private HardwareMap hardwareMap;
-    private Gamepad gamepad1;
-    private static IntakeArmSubsystem instance;
-    private Servo intakeServo;
-    private boolean deployed = false;
+    private final Gamepad gamepad1;
+    private final Servo servo;
 
-    private IntakeArmSubsystem(HardwareMap hardwareMap, Gamepad gamepad1) {
-        this.hardwareMap = hardwareMap;
+    public IntakeArmSubsystem(HardwareMap hardwareMap, Gamepad gamepad1) {
         this.gamepad1 = gamepad1;
-    }
-
-    public static IntakeArmSubsystem getInstance(HardwareMap hardwareMap, Gamepad gamepad1) {
-        if (instance == null) {
-            instance = new IntakeArmSubsystem(hardwareMap, gamepad1);
-        } else {
-            instance.hardwareMap = hardwareMap;
-            instance.gamepad1 = gamepad1;
-        }
-        return instance;
-    }
-
-    public void init() {
-        intakeServo = hardwareMap.get(Servo.class, IntakeArmConstants.servoName);
-        deployed = false;
-        intakeServo.setPosition(IntakeArmConstants.up);
+        servo = hardwareMap.get(Servo.class, SERVO_NAME);
+        servo.setPosition(UP);
     }
 
     public void loop() {
-        if (gamepad1.dpad_up) {
-            deployed = false;
-        } else if (gamepad1.dpad_down) {
-            deployed = true;
-        }
-
-        intakeServo.setPosition(deployed ? IntakeArmConstants.down : IntakeArmConstants.up);
+        if (gamepad1.dpad_up) servo.setPosition(UP);
+        if (gamepad1.dpad_down) servo.setPosition(DOWN);
     }
 }

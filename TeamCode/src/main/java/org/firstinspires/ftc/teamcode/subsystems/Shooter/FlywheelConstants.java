@@ -1,17 +1,14 @@
 package org.firstinspires.ftc.teamcode.subsystems.Shooter;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
-import com.qualcomm.robotcore.hardware.DcMotorSimple;
 
 public final class FlywheelConstants {
-
     public static final String FLYWHEEL_NAME = "flywheel";
-    public static final DcMotorSimple.Direction MOTOR_DIRECTION =
-            DcMotorSimple.Direction.REVERSE;
+    public static final DcMotor.Direction MOTOR_DIRECTION = DcMotor.Direction.FORWARD;
 
-    public static final DcMotor.RunMode RUN_MODE = DcMotor.RunMode.RUN_USING_ENCODER;
-    public static final DcMotor.ZeroPowerBehavior ZERO_POWER_BEHAVIOR =
-            DcMotor.ZeroPowerBehavior.FLOAT;
+    public static final double[] DISTANCES = {24, 48, 72, 96, 120};
+    public static final double[] SPEEDS = {1085, 1085, 1085, 1085, 1085};
+    public static final double TOLERANCE = 30;
 
     //TODO tune this PID bs
     public static final double kP = 8;
@@ -19,6 +16,6 @@ public final class FlywheelConstants {
     public static final double kD = 0;
     public static final double kF = 20;
 
-    public static final double SHOOT_VELOCITY_TPS = -1085.0;
-    public static final double VELOCITY_TOLERANCE_TPS = 20.0;
+    public static final double TUNER_START_SPEED = 1085;
+    public static final double TUNER_STEP = 25;
 }
