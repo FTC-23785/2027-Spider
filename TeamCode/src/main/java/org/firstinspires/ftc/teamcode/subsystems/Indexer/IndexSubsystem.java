@@ -15,7 +15,7 @@ public class IndexSubsystem {
         servo = hardwareMap.get(CRServo.class, INDEXER_NAME);
     }
 
-    public void loop(boolean flywheelReady) {
-        servo.setPower(gamepad1.right_trigger_pressed && flywheelReady ? FEED_POWER : 0);
+    public void loop() {
+        servo.setPower(gamepad1.right_trigger_pressed ? FEED_POWER : 0);
     }
 }

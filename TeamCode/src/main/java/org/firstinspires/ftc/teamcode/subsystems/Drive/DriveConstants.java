@@ -11,8 +11,10 @@ public final class DriveConstants {
     public static final DcMotor.Direction MOTOR_DIRECTION = DcMotor.Direction.REVERSE;
 
     public static final String PINPOINT_NAME = "pinpoint";
-    public static final double X_POD_OFFSET = 0.0;
-    public static final double Y_POD_OFFSET = 0.0;
+    //X value away from the center of the robot
+    public static final double X_POD_OFFSET = -3.307;
+    //Y value away from center of the robot
+    public static final double Y_POD_OFFSET = -6.614;
     public static final GoBildaPinpointDriver.EncoderDirection X_POD_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD;
     public static final GoBildaPinpointDriver.EncoderDirection Y_POD_DIRECTION = GoBildaPinpointDriver.EncoderDirection.FORWARD;
 

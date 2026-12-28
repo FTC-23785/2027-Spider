@@ -45,7 +45,7 @@ public class RedTeleOp extends OpMode {
 
         drive.teleOp(gamepad1.a && vision.hasTarget, vision.tx);
         flywheel.setSpeedForDistance(vision.distance);
-        index.loop(flywheel.isReady());
+        index.loop();
         intake.loop();
         intakeArm.loop();
 

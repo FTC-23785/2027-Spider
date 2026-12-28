@@ -46,7 +46,7 @@ public class FlywheelTuner extends OpMode {
         if (gamepad1.dpadLeftWasPressed()) speed -= TUNER_STEP;
         flywheel.setSpeed(speed);
 
-        index.loop(flywheel.isReady());
+        index.loop();
         intake.loop();
         intakeArm.loop();
 
