@@ -16,14 +16,9 @@ public class IndexSubsystem {
     }
 
     public void loop(boolean flywheelReady) {
-        if (gamepad1.x) {
-            servo.setPower(REVERSE_POWER);
-        } else {
-            feed(gamepad1.right_trigger_pressed && (flywheelReady || gamepad1.dpad_left));
-        }
-    }
+        boolean feeding = gamepad1.right_trigger_pressed && (flywheelReady || gamepad1.dpad_left);
 
-    public void feed(boolean on) {
-        servo.setPower(on ? FEED_POWER : 0);
+        if (gamepad1.x) servo.setPower(REVERSE_POWER);
+        else servo.setPower(feeding ? FEED_POWER : 0);
     }
 }

@@ -36,14 +36,6 @@ public class FlywheelTuner extends OpMode {
     }
 
     @Override
-    public void init_loop() {
-        drive.update();
-        vision.loop();
-        telemetry.addData("Pinpoint connected", drive.connected);
-        telemetry.addData("Sees hive", vision.hasTarget);
-    }
-
-    @Override
     public void loop() {
         drive.update();
         vision.loop();
@@ -58,8 +50,6 @@ public class FlywheelTuner extends OpMode {
         intake.loop();
         intakeArm.loop();
 
-        telemetry.addData("Pinpoint connected", drive.connected);
-        telemetry.addData("Position", "x %.1f, y %.1f, heading %.1f", drive.x, drive.y, drive.heading);
         telemetry.addData("Sees hive (hold A to aim)", vision.hasTarget);
         telemetry.addData("Distance", "%.1f", vision.distance);
         telemetry.addData("Flywheel", "%.0f / %.0f", flywheel.getSpeed(), flywheel.target);

@@ -23,8 +23,4 @@ public class IntakeSubsystem {
 
         motor.setVelocity(gamepad1.right_trigger_pressed ? speed * SLOW_MULTIPLIER : speed);
     }
-
-    public void run(boolean on) {
-        motor.setVelocity(on ? SPEED : 0);
-    }
 }

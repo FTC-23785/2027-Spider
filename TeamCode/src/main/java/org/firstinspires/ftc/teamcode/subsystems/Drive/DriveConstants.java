@@ -28,10 +28,4 @@ public final class DriveConstants {
     public static final double MAX_TURN_POWER = 0.5;
     public static final double MIN_POWER = 0.1;
     public static final double HEADING_HOLD_DELAY = 0.25;
-
-    public static final double DRIVE_KP = 0.04;
-    public static final double AUTO_SPEED = 0.4;
-    public static final double AUTO_TIMEOUT = 8.0;
-    public static final double POSITION_TOLERANCE = 1.0;
-    public static final double HEADING_TOLERANCE = 2.0;
 }

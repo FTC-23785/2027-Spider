@@ -96,27 +96,6 @@ public class DriveSubsystem {
         drive(forward, left, turn);
     }
 
-    public void aim(double tx) {
-        drive(0, 0, turnPower(-tx));
-    }
-
-    public boolean driveTo(double targetX, double targetY, double targetHeading) {
-        if (!connected) {
-            stop();
-            return false;
-        }
-
-        double xError = targetX - x;
-        double yError = targetY - y;
-        double distance = Math.hypot(xError, yError);
-        double headingError = AngleUnit.normalizeDegrees(targetHeading - heading);
-
-        double scale = distance < POSITION_TOLERANCE ? 0 : Range.clip(distance * DRIVE_KP, MIN_POWER, AUTO_SPEED) / distance;
-        drive(xError * scale, yError * scale, turnPower(headingError));
-
-        return distance < POSITION_TOLERANCE && Math.abs(headingError) < HEADING_TOLERANCE;
-    }
-
     private double turnPower(double error) {
         error = AngleUnit.normalizeDegrees(error);
         if (Math.abs(error) < TURN_TOLERANCE) return 0;
@@ -139,10 +118,6 @@ public class DriveSubsystem {
         frontRight.setPower((forward + left + turn) / max);
         backLeft.setPower((forward + left - turn) / max);
         backRight.setPower((forward - left + turn) / max);
-    }
-
-    public void stop() {
-        drive(0, 0, 0);
     }
 
     private double deadband(double value) {

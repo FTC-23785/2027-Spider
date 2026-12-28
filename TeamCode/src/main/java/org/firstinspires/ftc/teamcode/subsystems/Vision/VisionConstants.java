@@ -10,5 +10,4 @@ public final class VisionConstants {
     public static final double[] TAG_OFFSETS = {-6.5, -2.75, 2.75, 6.5};
 
     public static final double DEFAULT_DISTANCE = 72;
-    public static final double AIM_TOLERANCE = 2.0;
 }
