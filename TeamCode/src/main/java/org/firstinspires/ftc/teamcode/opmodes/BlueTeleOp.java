@@ -53,7 +53,8 @@ public class BlueTeleOp extends OpMode {
         telemetry.addData("Position", "x %.1f, y %.1f, heading %.1f", drive.x, drive.y, drive.heading);
         telemetry.addData("Sees hive (hold A to aim)", vision.hasTarget);
         telemetry.addData("Distance", "%.1f", vision.distance);
-        telemetry.addData("Flywheel", "%.0f / %.0f", flywheel.getSpeed(), flywheel.target);
+        telemetry.addData("Target flywheel velocity", "%.0f", flywheel.target);
+        telemetry.addData("Actual flywheel velocity", "%.0f", flywheel.getSpeed());
     }
 
     @Override
